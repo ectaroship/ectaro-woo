@@ -102,7 +102,7 @@ class Ectaroship_Settings {
 	public static function render_status() {
 		$has_key = '' !== Ectaroship_Api::connection_key();
 		$last    = get_option( Ectaroship_Api::OPT_LAST_CALL );
-		$connect = 'https://app.ectaroship.nl/integrations/woocommerce/connect?store=' . rawurlencode( home_url() );
+		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() );
 		?>
 		<tr valign="top">
 			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'ectaro' ); ?></th>
