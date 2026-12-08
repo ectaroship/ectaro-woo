@@ -1,4 +1,4 @@
-=== Ectaro for WooCommerce ===
+=== Ectaro ===
 Contributors: ectaro
 Tags: shipping, woocommerce, pickup point, checkout, dpd
 Requires at least: 6.2

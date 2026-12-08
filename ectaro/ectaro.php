@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Ectaro for WooCommerce
+ * Plugin Name:       Ectaro
  * Plugin URI:        https://ectaroship.nl
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
  * Version:           0.1.0
