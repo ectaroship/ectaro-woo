@@ -20,6 +20,7 @@ class Ectaroship_Settings {
 	public static function init() {
 		add_filter( 'woocommerce_get_sections_shipping', array( __CLASS__, 'add_section' ) );
 		add_filter( 'woocommerce_get_settings_shipping', array( __CLASS__, 'get_settings' ), 10, 2 );
+		add_action( 'woocommerce_admin_field_ectaroship_logo', array( __CLASS__, 'render_logo' ) );
 		add_action( 'woocommerce_admin_field_ectaroship_status', array( __CLASS__, 'render_status' ) );
 		add_action( 'woocommerce_admin_field_ectaroship_api_base', array( __CLASS__, 'render_api_base' ) );
 		add_filter( 'woocommerce_admin_settings_sanitize_option_' . Ectaroship_Api::OPT_KEY, array( __CLASS__, 'sanitize_key' ), 10, 3 );
@@ -51,6 +52,10 @@ class Ectaroship_Settings {
 		}
 		return array(
 			array(
+				'type' => 'ectaroship_logo',
+				'id'   => 'ectaroship_logo',
+			),
+			array(
 				'title' => __( 'Ectaroship', 'ectaroship' ),
 				'type'  => 'title',
 				'desc'  => __( 'Live shipping rates and pickup points from your Ectaroship account. After connecting, add "Ectaroship" as a shipping method to a shipping zone.', 'ectaroship' ),
@@ -77,6 +82,17 @@ class Ectaroship_Settings {
 				'type' => 'sectionend',
 				'id'   => 'ectaroship_connection_title',
 			),
+		);
+	}
+
+	/**
+	 * Logo at the top of the section (static file bundled with the plugin).
+	 */
+	public static function render_logo() {
+		printf(
+			'<p class="ectaroship-settings-logo"><img src="%s" alt="%s" width="114" height="50" style="height:50px;width:auto;"></p>',
+			esc_url( plugins_url( 'assets/ectaroship-logo.svg', ECTAROSHIP_FILE ) ),
+			esc_attr__( 'Ectaroship', 'ectaroship' )
 		);
 	}
 
