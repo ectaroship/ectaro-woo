@@ -39,3 +39,4 @@ add_filter('woocommerce_shipping_methods', function ($methods) {
 });
 
 require_once __DIR__ . '/includes/pickup.php';
+require_once __DIR__ . '/includes/settings-rest.php';
