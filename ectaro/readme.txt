@@ -1,4 +1,4 @@
-=== Ectaroship for WooCommerce ===
+=== Ectaro for WooCommerce ===
 Contributors: ectaro
 Tags: shipping, woocommerce, pickup point, checkout, dpd
 Requires at least: 6.2
@@ -14,7 +14,7 @@ Live Ectaroship shipping rates and pickup point selection (list and map) in the 
 
 == Description ==
 
-Ectaroship for WooCommerce shows your Ectaroship shipping rates to your customers at checkout, and lets them choose a pickup point (for example a DPD or PostNL pickup location) from a list and a map.
+Ectaro for WooCommerce shows your Ectaroship shipping rates to your customers at checkout, and lets them choose a pickup point (for example a DPD or PostNL pickup location) from a list and a map.
 
 * Live rates from your Ectaroship account, based on the cart, the destination and your Ectaroship shipping rules.
 * Works with the WooCommerce Checkout block and with the classic (shortcode) checkout.

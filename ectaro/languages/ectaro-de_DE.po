@@ -1,20 +1,20 @@
-# German translation of Ectaroship for WooCommerce.
+# German translation of Ectaro for WooCommerce.
 # Copyright (C) Ectaro
 # This file is distributed under the same license as the plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ectaroship for WooCommerce 0.1.0\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaroship/\n"
+"Project-Id-Version: Ectaro for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaro/\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language: de_DE\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Domain: ectaroship\n"
+"X-Domain: ectaro\n"
 
 #, php-format
-msgid "Ectaroship for WooCommerce needs WooCommerce %s or newer and is inactive until then."
-msgstr "Ectaroship for WooCommerce benötigt WooCommerce %s oder neuer und ist bis dahin inaktiv."
+msgid "Ectaro for WooCommerce needs WooCommerce %s or newer and is inactive until then."
+msgstr "Ectaro for WooCommerce benötigt WooCommerce %s oder neuer und ist bis dahin inaktiv."
 
 msgid "Settings"
 msgstr "Einstellungen"

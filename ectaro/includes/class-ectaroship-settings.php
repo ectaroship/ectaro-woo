@@ -35,7 +35,7 @@ class Ectaroship_Settings {
 	 * @return array
 	 */
 	public static function add_section( $sections ) {
-		$sections[ self::SECTION ] = __( 'Ectaroship', 'ectaroship' );
+		$sections[ self::SECTION ] = __( 'Ectaroship', 'ectaro' );
 		return $sections;
 	}
 
@@ -56,9 +56,9 @@ class Ectaroship_Settings {
 				'id'   => 'ectaroship_logo',
 			),
 			array(
-				'title' => __( 'Ectaroship', 'ectaroship' ),
+				'title' => __( 'Ectaroship', 'ectaro' ),
 				'type'  => 'title',
-				'desc'  => __( 'Live shipping rates and pickup points from your Ectaroship account. After connecting, add "Ectaroship" as a shipping method to a shipping zone.', 'ectaroship' ),
+				'desc'  => __( 'Live shipping rates and pickup points from your Ectaroship account. After connecting, add "Ectaroship" as a shipping method to a shipping zone.', 'ectaro' ),
 				'id'    => 'ectaroship_connection_title',
 			),
 			array(
@@ -66,8 +66,8 @@ class Ectaroship_Settings {
 				'id'   => 'ectaroship_status',
 			),
 			array(
-				'title'    => __( 'Connection key', 'ectaroship' ),
-				'desc'     => __( 'Normally filled in automatically when you connect. Paste it here only if you were asked to (64 characters, 0-9 and a-f).', 'ectaroship' ),
+				'title'    => __( 'Connection key', 'ectaro' ),
+				'desc'     => __( 'Normally filled in automatically when you connect. Paste it here only if you were asked to (64 characters, 0-9 and a-f).', 'ectaro' ),
 				'desc_tip' => true,
 				'id'       => Ectaroship_Api::OPT_KEY,
 				'type'     => 'password',
@@ -92,7 +92,7 @@ class Ectaroship_Settings {
 		printf(
 			'<p class="ectaroship-settings-logo"><img src="%s" alt="%s" width="114" height="50" style="height:50px;width:auto;"></p>',
 			esc_url( plugins_url( 'assets/ectaroship-logo.svg', ECTAROSHIP_FILE ) ),
-			esc_attr__( 'Ectaroship', 'ectaroship' )
+			esc_attr__( 'Ectaroship', 'ectaro' )
 		);
 	}
 
@@ -105,32 +105,32 @@ class Ectaroship_Settings {
 		$connect = 'https://app.ectaroship.nl/integrations/woocommerce/connect?store=' . rawurlencode( home_url() );
 		?>
 		<tr valign="top">
-			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'ectaroship' ); ?></th>
+			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'ectaro' ); ?></th>
 			<td class="forminp">
 				<p>
-					<strong><?php esc_html_e( 'Connection key:', 'ectaroship' ); ?></strong>
-					<?php echo $has_key ? esc_html__( 'present', 'ectaroship' ) : esc_html__( 'missing', 'ectaroship' ); ?>
+					<strong><?php esc_html_e( 'Connection key:', 'ectaro' ); ?></strong>
+					<?php echo $has_key ? esc_html__( 'present', 'ectaro' ) : esc_html__( 'missing', 'ectaro' ); ?>
 				</p>
 				<p>
-					<strong><?php esc_html_e( 'Last request to Ectaroship:', 'ectaroship' ); ?></strong>
+					<strong><?php esc_html_e( 'Last request to Ectaroship:', 'ectaro' ); ?></strong>
 					<?php
 					if ( is_array( $last ) && ! empty( $last['time'] ) ) {
 						$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] );
 						if ( ! empty( $last['ok'] ) ) {
 							/* translators: %s: date and time */
-							echo esc_html( sprintf( __( 'OK (%s)', 'ectaroship' ), $when ) );
+							echo esc_html( sprintf( __( 'OK (%s)', 'ectaro' ), $when ) );
 						} else {
 							/* translators: 1: date and time, 2: reason */
-							echo esc_html( sprintf( __( 'failed (%1$s): %2$s', 'ectaroship' ), $when, isset( $last['msg'] ) ? $last['msg'] : '' ) );
+							echo esc_html( sprintf( __( 'failed (%1$s): %2$s', 'ectaro' ), $when, isset( $last['msg'] ) ? $last['msg'] : '' ) );
 						}
 					} else {
-						esc_html_e( 'no request yet', 'ectaroship' );
+						esc_html_e( 'no request yet', 'ectaro' );
 					}
 					?>
 				</p>
 				<p>
 					<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Connect to Ectaroship', 'ectaroship' ); ?>
+						<?php esc_html_e( 'Connect to Ectaroship', 'ectaro' ); ?>
 					</a>
 				</p>
 			</td>
@@ -144,10 +144,10 @@ class Ectaroship_Settings {
 	public static function render_api_base() {
 		?>
 		<tr valign="top">
-			<th scope="row" class="titledesc"><?php esc_html_e( 'API base', 'ectaroship' ); ?></th>
+			<th scope="row" class="titledesc"><?php esc_html_e( 'API base', 'ectaro' ); ?></th>
 			<td class="forminp">
 				<code><?php echo esc_html( Ectaroship_Api::api_base() ); ?></code>
-				<p class="description"><?php esc_html_e( 'Read only. Developers can override it with the constant ECTAROSHIP_API_BASE in wp-config.php.', 'ectaroship' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Read only. Developers can override it with the constant ECTAROSHIP_API_BASE in wp-config.php.', 'ectaro' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -169,7 +169,7 @@ class Ectaroship_Settings {
 		if ( ectaroship_is_valid_key( $value ) ) {
 			return strtolower( $value );
 		}
-		WC_Admin_Settings::add_error( __( 'The connection key must be 64 characters (0-9 and a-f). It was not saved.', 'ectaroship' ) );
+		WC_Admin_Settings::add_error( __( 'The connection key must be 64 characters (0-9 and a-f). It was not saved.', 'ectaro' ) );
 		return (string) get_option( Ectaroship_Api::OPT_KEY, '' );
 	}
 }

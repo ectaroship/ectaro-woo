@@ -119,19 +119,19 @@ add_action(
 					'postnl' => $url . 'carriers/postnl.png',
 				),
 				'strings'  => array(
-					'pickupPoint'  => __( 'Pickup point', 'ectaroship' ),
-					'change'       => __( 'Change', 'ectaroship' ),
-					'chooseTitle'  => __( 'Choose a pickup point', 'ectaroship' ),
-					'choose'       => __( 'Choose this pickup point', 'ectaroship' ),
-					'close'        => __( 'Close', 'ectaroship' ),
-					'list'         => __( 'Pickup points', 'ectaroship' ),
-					'map'          => __( 'Map of pickup points', 'ectaroship' ),
-					'enterAddress' => __( 'Enter your address to see the pickup points near you.', 'ectaroship' ),
-					'nearest'      => __( 'Nearest', 'ectaroship' ),
+					'pickupPoint'  => __( 'Pickup point', 'ectaro' ),
+					'change'       => __( 'Change', 'ectaro' ),
+					'chooseTitle'  => __( 'Choose a pickup point', 'ectaro' ),
+					'choose'       => __( 'Choose this pickup point', 'ectaro' ),
+					'close'        => __( 'Close', 'ectaro' ),
+					'list'         => __( 'Pickup points', 'ectaro' ),
+					'map'          => __( 'Map of pickup points', 'ectaro' ),
+					'enterAddress' => __( 'Enter your address to see the pickup points near you.', 'ectaro' ),
+					'nearest'      => __( 'Nearest', 'ectaro' ),
 					/* translators: %s: distance in kilometres, e.g. 0.4 */
-					'distance'     => __( '%s km', 'ectaroship' ),
+					'distance'     => __( '%s km', 'ectaro' ),
 					/* translators: %s: pickup point name */
-					'changeFor'    => __( 'Change pickup point: %s', 'ectaroship' ),
+					'changeFor'    => __( 'Change pickup point: %s', 'ectaro' ),
 				),
 			)
 		);

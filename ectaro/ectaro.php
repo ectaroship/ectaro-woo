@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       Ectaroship for WooCommerce
+ * Plugin Name:       Ectaro for WooCommerce
  * Plugin URI:        https://ectaroship.nl
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
  * Version:           0.1.0
@@ -10,7 +10,7 @@
  * Author URI:        https://ectaroship.nl
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       ectaroship
+ * Text Domain:       ectaro
  * Domain Path:       /languages
  * WC requires at least: 8.0
  * WC tested up to:   11.3
@@ -38,7 +38,7 @@ add_action(
 add_action(
 	'init',
 	function () {
-		load_plugin_textdomain( 'ectaroship', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		load_plugin_textdomain( 'ectaro', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 	}
 );
 
@@ -59,7 +59,7 @@ function ectaroship_wc_notice() {
 		return;
 	}
 	/* translators: %s: minimum WooCommerce version */
-	$text = sprintf( __( 'Ectaroship for WooCommerce needs WooCommerce %s or newer and is inactive until then.', 'ectaroship' ), ECTAROSHIP_MIN_WC );
+	$text = sprintf( __( 'Ectaro for WooCommerce needs WooCommerce %s or newer and is inactive until then.', 'ectaro' ), ECTAROSHIP_MIN_WC );
 	echo '<div class="notice notice-error"><p>' . esc_html( $text ) . '</p></div>';
 }
 
@@ -118,7 +118,7 @@ function ectaroship_load() {
 		'plugin_action_links_' . plugin_basename( __FILE__ ),
 		function ( $links ) {
 			$url = admin_url( 'admin.php?page=wc-settings&tab=shipping&section=ectaroship-connection' );
-			array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'ectaroship' ) . '</a>' );
+			array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'ectaro' ) . '</a>' );
 			return $links;
 		}
 	);

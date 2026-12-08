@@ -21,8 +21,8 @@ class Ectaroship_Shipping_Method extends WC_Shipping_Method {
 		parent::__construct( $instance_id );
 		$this->id                 = 'ectaroship';
 		$this->instance_id        = absint( $instance_id );
-		$this->method_title       = __( 'Ectaroship', 'ectaroship' );
-		$this->method_description = __( 'Live shipping rates and pickup points from Ectaroship.', 'ectaroship' );
+		$this->method_title       = __( 'Ectaroship', 'ectaro' );
+		$this->method_description = __( 'Live shipping rates and pickup points from Ectaroship.', 'ectaro' );
 		$this->supports           = array( 'shipping-zones', 'instance-settings', 'instance-settings-modal' );
 		$this->init();
 	}
@@ -33,13 +33,13 @@ class Ectaroship_Shipping_Method extends WC_Shipping_Method {
 	private function init() {
 		$this->instance_form_fields = array(
 			'tax_status' => array(
-				'title'   => __( 'Tax status', 'ectaroship' ),
+				'title'   => __( 'Tax status', 'ectaro' ),
 				'type'    => 'select',
 				'class'   => 'wc-enhanced-select',
 				'default' => 'taxable',
 				'options' => array(
-					'taxable' => __( 'Taxable', 'ectaroship' ),
-					'none'    => _x( 'None', 'Tax status', 'ectaroship' ),
+					'taxable' => __( 'Taxable', 'ectaro' ),
+					'none'    => _x( 'None', 'Tax status', 'ectaro' ),
 				),
 			),
 		);

@@ -178,11 +178,11 @@ class Ectaroship_Api {
 		$code = (int) wp_remote_retrieve_response_code( $response );
 		if ( 200 !== $code ) {
 			/* translators: %d: HTTP status code */
-			return self::failed( sprintf( __( 'HTTP status %d', 'ectaroship' ), $code ) );
+			return self::failed( sprintf( __( 'HTTP status %d', 'ectaro' ), $code ) );
 		}
 		$data = json_decode( wp_remote_retrieve_body( $response ), true );
 		if ( ! is_array( $data ) || ! isset( $data['rates'] ) || ! is_array( $data['rates'] ) ) {
-			return self::failed( __( 'Unreadable answer', 'ectaroship' ) );
+			return self::failed( __( 'Unreadable answer', 'ectaro' ) );
 		}
 
 		$map = ectaroship_clean_map( isset( $data['map'] ) ? $data['map'] : null );

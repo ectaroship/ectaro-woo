@@ -6,7 +6,7 @@ define( 'ABSPATH', __DIR__ . '/' );
 function wp_json_encode( $d, $o = 0 ) { return json_encode( $d, $o ); }
 function sanitize_text_field( $s ) { return trim( strip_tags( $s ) ); }
 function wp_strip_all_tags( $s ) { return trim( strip_tags( $s ) ); }
-require __DIR__ . '/../ectaroship/includes/helpers.php';
+require __DIR__ . '/../ectaro/includes/helpers.php';
 
 $fail = 0;
 $n    = 0;
