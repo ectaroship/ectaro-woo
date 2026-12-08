@@ -120,3 +120,6 @@ msgstr "Modifier le point relais : %s"
 
 msgid "Nearest"
 msgstr "Le plus proche"
+
+msgid "Enter your address to see the pickup points near you."
+msgstr "Saisissez votre adresse pour voir les points relais près de chez vous."

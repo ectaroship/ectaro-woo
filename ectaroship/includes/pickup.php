@@ -119,18 +119,19 @@ add_action(
 					'postnl' => $url . 'carriers/postnl.png',
 				),
 				'strings'  => array(
-					'pickupPoint' => __( 'Pickup point', 'ectaroship' ),
-					'change'      => __( 'Change', 'ectaroship' ),
-					'chooseTitle' => __( 'Choose a pickup point', 'ectaroship' ),
-					'choose'      => __( 'Choose this pickup point', 'ectaroship' ),
-					'close'       => __( 'Close', 'ectaroship' ),
-					'list'        => __( 'Pickup points', 'ectaroship' ),
-					'map'         => __( 'Map of pickup points', 'ectaroship' ),
-					'nearest'     => __( 'Nearest', 'ectaroship' ),
+					'pickupPoint'  => __( 'Pickup point', 'ectaroship' ),
+					'change'       => __( 'Change', 'ectaroship' ),
+					'chooseTitle'  => __( 'Choose a pickup point', 'ectaroship' ),
+					'choose'       => __( 'Choose this pickup point', 'ectaroship' ),
+					'close'        => __( 'Close', 'ectaroship' ),
+					'list'         => __( 'Pickup points', 'ectaroship' ),
+					'map'          => __( 'Map of pickup points', 'ectaroship' ),
+					'enterAddress' => __( 'Enter your address to see the pickup points near you.', 'ectaroship' ),
+					'nearest'      => __( 'Nearest', 'ectaroship' ),
 					/* translators: %s: distance in kilometres, e.g. 0.4 */
-					'distance'    => __( '%s km', 'ectaroship' ),
+					'distance'     => __( '%s km', 'ectaroship' ),
 					/* translators: %s: pickup point name */
-					'changeFor'   => __( 'Change pickup point: %s', 'ectaroship' ),
+					'changeFor'    => __( 'Change pickup point: %s', 'ectaroship' ),
 				),
 			)
 		);
@@ -191,14 +192,15 @@ add_action(
 		if ( ! in_array( $rate->get_id(), $chosen, true ) ) {
 			return;
 		}
-		$points = ectaroship_rate_points( $rate );
-		if ( ! $points ) {
-			return;
+		$points  = ectaroship_rate_points( $rate );
+		$carrier = isset( $rate->get_meta_data()['ect_pickup_carrier'] ) ? $rate->get_meta_data()['ect_pickup_carrier'] : '';
+		if ( ! $points && '' === $carrier ) {
+			return; // Not a pickup rate.
 		}
 		printf(
 			'<div class="ectaroship-pickup ectaroship-pickup-classic" data-rate-id="%s" data-carrier="%s" data-points="%s"></div>',
 			esc_attr( $rate->get_id() ),
-			esc_attr( isset( $rate->get_meta_data()['ect_pickup_carrier'] ) ? $rate->get_meta_data()['ect_pickup_carrier'] : '' ),
+			esc_attr( $carrier ),
 			esc_attr( wp_json_encode( $points ) )
 		);
 	}

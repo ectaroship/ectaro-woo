@@ -23,7 +23,19 @@ jQuery(function ($) {
 		try { points = JSON.parse($box.attr('data-points')) || []; } catch (e) { points = []; }
 		var rateId = $box.attr('data-rate-id');
 		if (!points.length) {
+			// Pickup rate without points (no postcode yet): hint, nothing saved.
 			$in.remove();
+			var hcarrier = $box.attr('data-carrier') || '';
+			var hlogo = P.logoUrl(hcarrier);
+			var $hcard = $('<div class="ectaroship-card"></div>');
+			if (hlogo) {
+				$hcard.append($('<img class="ectaroship-logo">').attr({ src: hlogo, alt: hcarrier }).on('error', function () { $(this).remove(); }));
+			}
+			$hcard.append($('<div class="ectaroship-card-body"></div>')
+				.append($('<span class="ectaroship-pickup-address"></span>').text(S.enterAddress || 'Enter your address to see the pickup points near you.')));
+			$box.empty()
+				.append($('<div class="ectaroship-pickup-label"></div>').text(S.pickupPoint || 'Pickup point'))
+				.append($hcard);
 			return;
 		}
 		if (!chosen || chosen.rateId !== rateId || !points.some(function (p) { return p.id === chosen.id; })) {

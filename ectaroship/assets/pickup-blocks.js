@@ -31,7 +31,7 @@
 		for (var i = 0; i < (packages || []).length; i++) {
 			var rates = packages[i].shipping_rates || [];
 			for (var j = 0; j < rates.length; j++) {
-				if (rates[j].selected && rates[j].method_id === 'ectaroship' && metaValue(rates[j], 'ect_points')) {
+				if (rates[j].selected && rates[j].method_id === 'ectaroship' && metaValue(rates[j], 'ect_pickup_carrier')) {
 					return rates[j];
 				}
 			}
@@ -52,7 +52,7 @@
 
 		var points = [];
 		if (rate) {
-			try { points = JSON.parse(metaValue(rate, 'ect_points')) || []; } catch (e) { points = []; }
+			try { points = JSON.parse(metaValue(rate, 'ect_points') || '[]') || []; } catch (e) { points = []; }
 		}
 		var rateId = rate ? rate.rate_id : null;
 		var idsKey = points.map(function (p) { return p.id; }).join('|');
@@ -70,8 +70,19 @@
 			}
 		}, [rateId, idsKey]);
 
-		if (!rate || !points.length) {
+		if (!rate) {
 			return null;
+		}
+		if (!points.length) {
+			// Pickup rate selected but the points are not known yet (no postcode): show the hint, save nothing.
+			var hintCarrier = metaValue(rate, 'ect_pickup_carrier') || '';
+			var hintLogo = window.EctaroshipPicker.logoUrl(hintCarrier);
+			return createElement('div', { className: 'ectaroship-pickup ectaroship-pickup-hint' },
+				createElement('div', { className: 'ectaroship-pickup-label' }, S.pickupPoint || 'Pickup point'),
+				createElement('div', { className: 'ectaroship-card' },
+					hintLogo ? createElement('img', { className: 'ectaroship-logo', src: hintLogo, alt: hintCarrier, onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null,
+					createElement('div', { className: 'ectaroship-card-body' },
+						createElement('span', { className: 'ectaroship-pickup-address' }, S.enterAddress || 'Enter your address to see the pickup points near you.'))));
 		}
 		var current = chosen && chosen.rateId === rateId ? points.find(function (p) { return p.id === chosen.id; }) : null;
 		current = current || points[0];

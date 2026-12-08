@@ -120,3 +120,6 @@ msgstr "Afhaalpunt wijzigen: %s"
 
 msgid "Nearest"
 msgstr "Dichtstbij"
+
+msgid "Enter your address to see the pickup points near you."
+msgstr "Vul je adres in om de afhaalpunten bij jou in de buurt te zien."

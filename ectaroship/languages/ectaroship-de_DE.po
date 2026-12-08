@@ -120,3 +120,6 @@ msgstr "Abholpunkt ändern: %s"
 
 msgid "Nearest"
 msgstr "Am nächsten"
+
+msgid "Enter your address to see the pickup points near you."
+msgstr "Geben Sie Ihre Adresse ein, um die Abholpunkte in Ihrer Nähe zu sehen."

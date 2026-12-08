@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Ectaroship for WooCommerce 0.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaroship/\n"
-"POT-Creation-Date: 2026-12-08 19:06+0300\n"
+"POT-Creation-Date: 2026-12-08 19:19+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,46 +133,50 @@ msgctxt "Tax status"
 msgid "None"
 msgstr ""
 
-#: includes/pickup.php:110
+#: includes/pickup.php:122
 msgid "Pickup point"
 msgstr ""
 
-#: includes/pickup.php:111
+#: includes/pickup.php:123
 msgid "Change"
 msgstr ""
 
-#: includes/pickup.php:112
+#: includes/pickup.php:124
 msgid "Choose a pickup point"
 msgstr ""
 
-#: includes/pickup.php:113
+#: includes/pickup.php:125
 msgid "Choose this pickup point"
 msgstr ""
 
-#: includes/pickup.php:114
+#: includes/pickup.php:126
 msgid "Close"
 msgstr ""
 
-#: includes/pickup.php:115
+#: includes/pickup.php:127
 msgid "Pickup points"
 msgstr ""
 
-#: includes/pickup.php:116
+#: includes/pickup.php:128
 msgid "Map of pickup points"
 msgstr ""
 
-#: includes/pickup.php:117
+#: includes/pickup.php:129
+msgid "Enter your address to see the pickup points near you."
+msgstr ""
+
+#: includes/pickup.php:130
 msgid "Nearest"
 msgstr ""
 
 #. translators: %s: distance in kilometres, e.g. 0.4
-#: includes/pickup.php:119
+#: includes/pickup.php:132
 #, php-format
 msgid "%s km"
 msgstr ""
 
 #. translators: %s: pickup point name
-#: includes/pickup.php:121
+#: includes/pickup.php:134
 #, php-format
 msgid "Change pickup point: %s"
 msgstr ""
