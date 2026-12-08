@@ -145,7 +145,8 @@ class Ectaroship_Api {
 		}
 		$ttl = isset( $answer['ttlSeconds'] ) && is_numeric( $answer['ttlSeconds'] ) ? (int) $answer['ttlSeconds'] : 60;
 		$ttl = min( $ttl, self::TTL_CAP );
-		if ( $ttl > 0 ) {
+		// An empty list is not cached: it may be a refusal (rate limit, error) and would hide the rates for every buyer.
+		if ( $ttl > 0 && ! empty( $answer['rates'] ) ) {
 			set_transient( $cache_key, $answer, $ttl );
 		}
 		return $answer;

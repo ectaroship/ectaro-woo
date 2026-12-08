@@ -22,3 +22,39 @@ add_filter('woocommerce_settings-ectaroship', function ($settings) {
     ];
     return $settings;
 });
+
+/**
+ * Never return the key itself over REST (a read-only WooCommerce REST key could read it): only a mask with its last
+ * 4 characters. Ectaroship's server only checks that a value is there after its PUT.
+ */
+add_filter(
+	'rest_request_after_callbacks',
+	function ( $response, $handler, $request ) {
+		if ( ! $response instanceof WP_REST_Response || ! preg_match( '#^/wc/v[0-9]+/settings/ectaroship(/|$)#', (string) $request->get_route() ) ) {
+			return $response;
+		}
+		$data = $response->get_data();
+		if ( isset( $data['id'] ) ) {
+			$data = ectaroship_mask_setting( $data );
+		} elseif ( is_array( $data ) ) {
+			$data = array_map( 'ectaroship_mask_setting', $data );
+		}
+		$response->set_data( $data );
+		return $response;
+	},
+	10,
+	3
+);
+
+/**
+ * Mask the value of the connection key setting.
+ *
+ * @param mixed $setting One setting as the REST API returns it.
+ * @return mixed
+ */
+function ectaroship_mask_setting( $setting ) {
+	if ( is_array( $setting ) && isset( $setting['id'], $setting['value'] ) && 'ectaroship_connection_key' === $setting['id'] && is_string( $setting['value'] ) && '' !== $setting['value'] ) {
+		$setting['value'] = str_repeat( '*', 8 ) . substr( $setting['value'], -4 );
+	}
+	return $setting;
+}

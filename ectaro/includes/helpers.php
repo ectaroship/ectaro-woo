@@ -142,7 +142,8 @@ function ectaroship_norm_postcode( $postcode ) {
 }
 
 /**
- * Cache key for one rates answer: key + country + postcode + city + currency + context + lines (sku, qty, weight, dims, price).
+ * Cache key for one rates answer: key + country + postcode + city + currency + context + lines (product, sku, qty, weight, dims,
+ * price, virtual).
  * address1 is deliberately not part of it (it is not sent either).
  *
  * @param string $key      Connection key.
@@ -154,6 +155,7 @@ function ectaroship_cache_key( $key, array $body ) {
 	$lines = array();
 	foreach ( isset( $body['lines'] ) ? $body['lines'] : array() as $l ) {
 		$lines[] = array(
+			isset( $l['productId'] ) ? $l['productId'] : 0,
 			$l['sku'],
 			$l['quantity'],
 			$l['weightKg'],
@@ -161,6 +163,7 @@ function ectaroship_cache_key( $key, array $body ) {
 			$l['widthCm'],
 			$l['heightCm'],
 			$l['unitPrice'],
+			! empty( $l['virtual'] ),
 		);
 	}
 	$parts = array(

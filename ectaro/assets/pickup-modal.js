@@ -214,7 +214,11 @@
 		var withCoords = points.filter(function (p) { return typeof p.latitude === 'number' && typeof p.longitude === 'number'; });
 		if (Leaflet && withCoords.length && cfg.map && cfg.map.tileUrl) {
 			a.map = Leaflet.map(mapEl, { zoomControl: true, keyboard: true }).setView([withCoords[0].latitude, withCoords[0].longitude], 14);
-			Leaflet.tileLayer(cfg.map.tileUrl, { attribution: cfg.map.attribution || '', maxZoom: 19 }).addTo(a.map);
+			// OpenStreetMap's tile policy asks for a link to its copyright page; any other host keeps its plain-text attribution.
+			var attribution = /^https:\/\/tile\.openstreetmap\.org\//.test(cfg.map.tileUrl)
+				? '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+				: (cfg.map.attribution || '');
+			Leaflet.tileLayer(cfg.map.tileUrl, { attribution: attribution, maxZoom: 19 }).addTo(a.map);
 			withCoords.forEach(function (p) {
 				var m = Leaflet.marker([p.latitude, p.longitude], { icon: pinIcon(false), title: p.name || '', alt: p.name || '', keyboard: true }).addTo(a.map);
 				m.on('click', function () { choose(p.id, true); });
