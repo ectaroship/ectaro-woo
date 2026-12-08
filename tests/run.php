@@ -118,5 +118,12 @@ check( 'key valid', ectaroship_is_valid_key( str_repeat( 'a1', 32 ) ), true );
 check( 'key short', ectaroship_is_valid_key( 'abc' ), false );
 check( 'key non hex', ectaroship_is_valid_key( str_repeat( 'g', 64 ) ), false );
 
+// Rate title with HTML entities.
+check( 'title entity decoded', ectaroship_clean_title( 'DPD Home &#8211; Age Check' ), "DPD Home \u{2013} Age Check" );
+check( 'title plain untouched', ectaroship_clean_title( 'DPD Home - Age Check' ), 'DPD Home - Age Check' );
+check( 'title amp', ectaroship_clean_title( 'A &amp; B' ), 'A & B' );
+check( 'title double encoded decoded once', ectaroship_clean_title( 'A &amp;#8211; B' ), 'A &#8211; B' );
+check( 'title tags stripped', ectaroship_clean_title( 'DPD <script>x</script>Home' ), 'DPD xHome' );
+
 echo "$n checks, $fail failed\n";
 exit( $fail ? 1 : 0 );

@@ -281,3 +281,14 @@ function ectaroship_rebuild_point( $choice, $rate_id, $carrier, $points_json ) {
 function ectaroship_is_valid_key( $key ) {
 	return is_string( $key ) && 1 === preg_match( '/^[a-f0-9]{64}$/i', $key );
 }
+
+/**
+ * Rate label from the API: decode HTML entities once (WooCommerce escapes the label on output, so a literal
+ * "&#8211;" would show up as text), then strip tags. A double-encoded "&amp;#8211;" is decoded once only.
+ *
+ * @param mixed $title Title from the API answer.
+ * @return string
+ */
+function ectaroship_clean_title( $title ) {
+	return sanitize_text_field( html_entity_decode( (string) $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+}

@@ -84,6 +84,18 @@ function ectaroship_write_order_pickup( $order, $choice ) {
 
 /* ---------- Assets (both checkouts) ---------- */
 
+/**
+ * Cache-busting version of one of our own assets: plugin version + file time (CDNs cache static files for hours).
+ *
+ * @param string $file File name below assets/.
+ * @return string
+ */
+function ectaroship_asset_ver( $file ) {
+	$path  = plugin_dir_path( ECTAROSHIP_FILE ) . 'assets/' . $file;
+	$mtime = file_exists( $path ) ? filemtime( $path ) : 0;
+	return ECTAROSHIP_VERSION . ( $mtime ? '.' . $mtime : '' );
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
@@ -94,15 +106,19 @@ add_action(
 		$url      = plugins_url( 'assets/', ECTAROSHIP_FILE );
 
 		wp_enqueue_style( 'ectaroship-leaflet', $url . 'vendor/leaflet/leaflet.css', array(), '1.9.4' );
-		wp_enqueue_style( 'ectaroship-pickup', $url . 'pickup.css', array( 'ectaroship-leaflet' ), ECTAROSHIP_VERSION );
+		wp_enqueue_style( 'ectaroship-pickup', $url . 'pickup.css', array( 'ectaroship-leaflet' ), ectaroship_asset_ver( 'pickup.css' ) );
 		wp_register_script( 'ectaroship-leaflet', $url . 'vendor/leaflet/leaflet.js', array(), '1.9.4', true );
-		wp_register_script( 'ectaroship-picker', $url . 'pickup-modal.js', array( 'ectaroship-leaflet' ), ECTAROSHIP_VERSION, true );
+		wp_register_script( 'ectaroship-picker', $url . 'pickup-modal.js', array( 'ectaroship-leaflet' ), ectaroship_asset_ver( 'pickup-modal.js' ), true );
 		wp_localize_script(
 			'ectaroship-picker',
 			'ectaroshipPickup',
 			array(
-				'map'     => Ectaroship_Api::map_settings(),
-				'strings' => array(
+				'map'      => Ectaroship_Api::map_settings(),
+				'carriers' => array(
+					'dpd'    => $url . 'carriers/dpd.png',
+					'postnl' => $url . 'carriers/postnl.png',
+				),
+				'strings'  => array(
 					'pickupPoint' => __( 'Pickup point', 'ectaroship' ),
 					'change'      => __( 'Change', 'ectaroship' ),
 					'chooseTitle' => __( 'Choose a pickup point', 'ectaroship' ),
@@ -110,6 +126,7 @@ add_action(
 					'close'       => __( 'Close', 'ectaroship' ),
 					'list'        => __( 'Pickup points', 'ectaroship' ),
 					'map'         => __( 'Map of pickup points', 'ectaroship' ),
+					'nearest'     => __( 'Nearest', 'ectaroship' ),
 					/* translators: %s: distance in kilometres, e.g. 0.4 */
 					'distance'    => __( '%s km', 'ectaroship' ),
 					/* translators: %s: pickup point name */
@@ -123,11 +140,11 @@ add_action(
 				'ectaroship-pickup-blocks',
 				$url . 'pickup-blocks.js',
 				array( 'wp-plugins', 'wp-element', 'wp-data', 'wc-blocks-checkout', 'ectaroship-picker' ),
-				ECTAROSHIP_VERSION,
+				ectaroship_asset_ver( 'pickup-blocks.js' ),
 				true
 			);
 		} else {
-			wp_enqueue_script( 'ectaroship-pickup-classic', $url . 'pickup-classic.js', array( 'jquery', 'ectaroship-picker' ), ECTAROSHIP_VERSION, true );
+			wp_enqueue_script( 'ectaroship-pickup-classic', $url . 'pickup-classic.js', array( 'jquery', 'ectaroship-picker' ), ectaroship_asset_ver( 'pickup-classic.js' ), true );
 		}
 	}
 );
@@ -179,8 +196,9 @@ add_action(
 			return;
 		}
 		printf(
-			'<div class="ectaroship-pickup ectaroship-pickup-classic" data-rate-id="%s" data-points="%s"></div>',
+			'<div class="ectaroship-pickup ectaroship-pickup-classic" data-rate-id="%s" data-carrier="%s" data-points="%s"></div>',
 			esc_attr( $rate->get_id() ),
+			esc_attr( isset( $rate->get_meta_data()['ect_pickup_carrier'] ) ? $rate->get_meta_data()['ect_pickup_carrier'] : '' ),
 			esc_attr( wp_json_encode( $points ) )
 		);
 	}

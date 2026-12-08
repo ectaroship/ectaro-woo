@@ -117,3 +117,6 @@ msgstr "%s km"
 #, php-format
 msgid "Change pickup point: %s"
 msgstr "Abholpunkt ändern: %s"
+
+msgid "Nearest"
+msgstr "Am nächsten"

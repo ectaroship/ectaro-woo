@@ -18,6 +18,25 @@
 		return (S.distance || '%s km').replace('%s', Number(p.distanceKm).toFixed(1));
 	}
 
+	/** URL of the bundled carrier logo, or '' for an unknown carrier. */
+	function logoUrl(carrier) {
+		var k = String(carrier || '').toLowerCase();
+		var map = cfg.carriers || {};
+		return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : '';
+	}
+
+	function logoNode(carrier, cls) {
+		var url = logoUrl(carrier);
+		if (!url) { return null; }
+		var img = document.createElement('img');
+		img.className = cls || 'ectaroship-logo';
+		img.src = url;
+		img.alt = carrier;
+		img.setAttribute('loading', 'lazy');
+		img.onerror = function () { if (img.parentNode) { img.parentNode.removeChild(img); } };
+		return img;
+	}
+
 	/** Display lines of a point. */
 	function lines(p) {
 		var street = [p.street, p.houseNo].filter(Boolean).join(' ');
@@ -40,8 +59,8 @@
 		return Leaflet.divIcon({
 			className: 'ectaroship-pin' + (selected ? ' ectaroship-pin-selected' : ''),
 			html: '<span></span>',
-			iconSize: selected ? [30, 30] : [22, 22],
-			iconAnchor: selected ? [15, 15] : [11, 11]
+			iconSize: selected ? [38, 38] : [20, 20],
+			iconAnchor: selected ? [19, 19] : [10, 10]
 		});
 	}
 
@@ -69,6 +88,7 @@
 	function open(opts) {
 		close();
 		var points = opts.points || [];
+		var carrier = opts.carrier || '';
 		var sel = opts.selectedId || (points[0] && points[0].id);
 		var markers = {};
 		var items = {};
@@ -126,9 +146,16 @@
 			var b = node('button', 'ectaroship-item');
 			b.type = 'button';
 			var l = lines(p);
-			b.appendChild(node('span', 'ectaroship-item-name', l.name));
-			b.appendChild(node('span', 'ectaroship-item-address', l.address));
-			if (l.distance) { b.appendChild(node('span', 'ectaroship-item-distance', l.distance)); }
+			var lg = logoNode(carrier, 'ectaroship-logo');
+			if (lg) { b.appendChild(lg); }
+			var txt = node('span', 'ectaroship-item-text');
+			txt.appendChild(node('span', 'ectaroship-item-name', l.name));
+			txt.appendChild(node('span', 'ectaroship-item-address', l.address));
+			var meta = node('span', 'ectaroship-item-meta');
+			if (l.distance) { meta.appendChild(node('span', 'ectaroship-item-distance', l.distance)); }
+			if (points[0] && p.id === points[0].id) { meta.appendChild(node('span', 'ectaroship-badge', S.nearest || 'Nearest')); }
+			if (meta.childNodes.length) { txt.appendChild(meta); }
+			b.appendChild(txt);
 			b.addEventListener('click', function () { choose(p.id, false); });
 			items[p.id] = b;
 			li.appendChild(b);
@@ -210,5 +237,5 @@
 		}
 	}
 
-	window.EctaroshipPicker = { open: open, close: close, lines: lines };
+	window.EctaroshipPicker = { open: open, close: close, lines: lines, logoUrl: logoUrl, logoNode: logoNode };
 })();

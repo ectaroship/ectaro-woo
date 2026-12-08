@@ -75,19 +75,28 @@
 		}
 		var current = chosen && chosen.rateId === rateId ? points.find(function (p) { return p.id === chosen.id; }) : null;
 		current = current || points[0];
-		var l = window.EctaroshipPicker.lines(current);
+		var P = window.EctaroshipPicker;
+		var l = P.lines(current);
+		var carrier = metaValue(rate, 'ect_pickup_carrier') || '';
+		var logo = P.logoUrl(carrier);
+		var isNearest = current.id === points[0].id;
 
 		return createElement('div', { className: 'ectaroship-pickup' },
 			createElement('div', { className: 'ectaroship-pickup-label' }, S.pickupPoint || 'Pickup point'),
-			createElement('div', { className: 'ectaroship-pickup-chosen' },
-				createElement('span', { className: 'ectaroship-pickup-name' }, l.name),
-				createElement('span', { className: 'ectaroship-pickup-address' }, l.address + (l.distance ? ' (' + l.distance + ')' : ''))),
+			createElement('div', { className: 'ectaroship-card' },
+				logo ? createElement('img', { className: 'ectaroship-logo', src: logo, alt: carrier, onError: function (e) { e.currentTarget.style.display = 'none'; } }) : null,
+				createElement('div', { className: 'ectaroship-card-body' },
+					createElement('span', { className: 'ectaroship-pickup-name' }, l.name),
+					createElement('span', { className: 'ectaroship-pickup-address' }, l.address),
+					(l.distance || isNearest) ? createElement('span', { className: 'ectaroship-pickup-meta' },
+						l.distance ? createElement('span', { className: 'ectaroship-pickup-distance' }, l.distance) : null,
+						isNearest ? createElement('span', { className: 'ectaroship-badge' }, S.nearest || 'Nearest') : null) : null)),
 			createElement('button', {
 				type: 'button',
 				className: 'ectaroship-change',
 				'aria-label': (S.changeFor || 'Change pickup point: %s').replace('%s', l.name),
 				onClick: function (e) {
-					window.EctaroshipPicker.open({ points: points, selectedId: current.id, trigger: e.currentTarget, onSelect: choose });
+					P.open({ points: points, carrier: carrier, selectedId: current.id, trigger: e.currentTarget, onSelect: choose });
 				}
 			}, S.change || 'Change'));
 	}

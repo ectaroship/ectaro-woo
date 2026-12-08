@@ -32,11 +32,27 @@ jQuery(function ($) {
 		var current = points.filter(function (p) { return p.id === chosen.id; })[0];
 		var l = P.lines(current);
 
+		var carrier = $box.attr('data-carrier') || '';
+		var logo = P.logoUrl(carrier);
+		var $body = $('<div class="ectaroship-card-body"></div>')
+			.append($('<span class="ectaroship-pickup-name"></span>').text(l.name))
+			.append($('<span class="ectaroship-pickup-address"></span>').text(l.address));
+		var isNearest = current.id === points[0].id;
+		if (l.distance || isNearest) {
+			var $meta = $('<span class="ectaroship-pickup-meta"></span>');
+			if (l.distance) { $meta.append($('<span class="ectaroship-pickup-distance"></span>').text(l.distance)); }
+			if (isNearest) { $meta.append($('<span class="ectaroship-badge"></span>').text(S.nearest || 'Nearest')); }
+			$body.append($meta);
+		}
+		var $card = $('<div class="ectaroship-card"></div>');
+		if (logo) {
+			$card.append($('<img class="ectaroship-logo">').attr({ src: logo, alt: carrier }).on('error', function () { $(this).remove(); }));
+		}
+		$card.append($body);
+
 		$box.empty()
 			.append($('<div class="ectaroship-pickup-label"></div>').text(S.pickupPoint || 'Pickup point'))
-			.append($('<div class="ectaroship-pickup-chosen"></div>')
-				.append($('<span class="ectaroship-pickup-name"></span>').text(l.name))
-				.append($('<span class="ectaroship-pickup-address"></span>').text(l.address + (l.distance ? ' (' + l.distance + ')' : ''))))
+			.append($card)
 			.append($('<button type="button" class="ectaroship-change"></button>')
 				.text(S.change || 'Change')
 				.attr('aria-label', (S.changeFor || 'Change pickup point: %s').replace('%s', l.name))
@@ -44,6 +60,7 @@ jQuery(function ($) {
 					e.preventDefault();
 					P.open({
 						points: points,
+						carrier: carrier,
 						selectedId: chosen.id,
 						trigger: e.currentTarget,
 						onSelect: function (p) { chosen = { rateId: rateId, id: p.id }; sync(); }

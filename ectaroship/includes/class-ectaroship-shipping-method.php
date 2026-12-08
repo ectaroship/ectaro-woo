@@ -116,7 +116,7 @@ class Ectaroship_Shipping_Method extends WC_Shipping_Method {
 
 		$args = array(
 			'id'        => $this->get_rate_id( $service_id ),
-			'label'     => sanitize_text_field( $rate['title'] ),
+			'label'     => ectaroship_clean_title( $rate['title'] ),
 			'cost'      => $cost['cost'],
 			'meta_data' => $meta,
 			'package'   => $package,
