@@ -1,0 +1,125 @@
+# Turkish translation of Ectaro for WooCommerce.
+# Copyright (C) Ectaro
+# This file is distributed under the same license as the plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Ectaro for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaro/\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: tr_TR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: ectaro\n"
+
+#, php-format
+msgid "Ectaro for WooCommerce needs WooCommerce %s or newer and is inactive until then."
+msgstr "Ectaro for WooCommerce, WooCommerce %s veya daha yeni bir sürüm gerektirir ve o zamana kadar devre dışıdır."
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+#, php-format
+msgid "HTTP status %d"
+msgstr "HTTP durumu %d"
+
+msgid "Unreadable answer"
+msgstr "Okunamayan yanıt"
+
+msgid "Ectaroship"
+msgstr "Ectaroship"
+
+msgid "Live shipping rates and pickup points from your Ectaroship account. After connecting, add \"Ectaroship\" as a shipping method to a shipping zone."
+msgstr "Ectaroship hesabınızdan canlı kargo fiyatları ve teslim noktaları. Bağlandıktan sonra bir kargo bölgesine kargo yöntemi olarak “Ectaroship” ekleyin."
+
+msgid "Connection key"
+msgstr "Bağlantı anahtarı"
+
+msgid "Normally filled in automatically when you connect. Paste it here only if you were asked to (64 characters, 0-9 and a-f)."
+msgstr "Bağlandığınızda normalde otomatik doldurulur. Yalnızca sizden istendiyse buraya yapıştırın (64 karakter, 0-9 ve a-f)."
+
+msgid "Connection"
+msgstr "Bağlantı"
+
+msgid "Connection key:"
+msgstr "Bağlantı anahtarı:"
+
+msgid "present"
+msgstr "var"
+
+msgid "missing"
+msgstr "yok"
+
+msgid "Last request to Ectaroship:"
+msgstr "Ectaroship'e son istek:"
+
+#, php-format
+msgid "OK (%s)"
+msgstr "Başarılı (%s)"
+
+#, php-format
+msgid "failed (%1$s): %2$s"
+msgstr "başarısız (%1$s): %2$s"
+
+msgid "no request yet"
+msgstr "henüz istek yok"
+
+msgid "Connect to Ectaroship"
+msgstr "Ectaroship'e bağlan"
+
+msgid "API base"
+msgstr "API adresi"
+
+msgid "Read only. Developers can override it with the constant ECTAROSHIP_API_BASE in wp-config.php."
+msgstr "Salt okunur. Geliştiriciler wp-config.php içindeki ECTAROSHIP_API_BASE sabitiyle değiştirebilir."
+
+msgid "The connection key must be 64 characters (0-9 and a-f). It was not saved."
+msgstr "Bağlantı anahtarı 64 karakter olmalıdır (0-9 ve a-f). Kaydedilmedi."
+
+msgid "Live shipping rates and pickup points from Ectaroship."
+msgstr "Ectaroship'ten canlı kargo fiyatları ve teslim noktaları."
+
+msgid "Tax status"
+msgstr "Vergi durumu"
+
+msgid "Taxable"
+msgstr "Vergiye tabi"
+
+msgctxt "Tax status"
+msgid "None"
+msgstr "Yok"
+
+msgid "Pickup point"
+msgstr "Teslim noktası"
+
+msgid "Change"
+msgstr "Değiştir"
+
+msgid "Choose a pickup point"
+msgstr "Teslim noktası seçin"
+
+msgid "Choose this pickup point"
+msgstr "Bu teslim noktasını seç"
+
+msgid "Close"
+msgstr "Kapat"
+
+msgid "Pickup points"
+msgstr "Teslim noktaları"
+
+msgid "Map of pickup points"
+msgstr "Teslim noktaları haritası"
+
+#, php-format
+msgid "%s km"
+msgstr "%s km"
+
+#, php-format
+msgid "Change pickup point: %s"
+msgstr "Teslim noktasını değiştir: %s"
+
+msgid "Nearest"
+msgstr "En yakın"
+
+msgid "Enter your address to see the pickup points near you."
+msgstr "Yakınınızdaki teslim noktalarını görmek için adresinizi girin."
