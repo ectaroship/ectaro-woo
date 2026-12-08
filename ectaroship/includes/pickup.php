@@ -1,125 +1,198 @@
 <?php
 /**
- * EC-1623 spike: pickup point choice for both checkouts.
+ * Pickup point choice for both checkouts.
  *
- * One store for the choice: the WC session key `ectaroship_pickup` ({rateId, carrier, id, alias, name, ...}).
- * - Block checkout: assets/pickup-blocks.js -> extensionCartUpdate(namespace 'ectaroship') -> session.
- * - Classic checkout: a <select> under the rate -> posted with the form -> session at checkout.
- * At order creation the choice is copied to order meta `_ectaroship_pickup` (JSON) when the chosen rate is
- * the pickup rate it was made for; otherwise nothing is written (label falls back to the nearest point).
+ * The browser only ever sends { rateId, id }. At order creation the point is rebuilt from the SERVER's answer
+ * (the ect_points meta of the order's shipping item, copied from the rate) and written to the order meta
+ * `_ectaroship_pickup`; an id that is not in that list writes nothing. The point list is then removed from the item.
+ *
+ * - Block checkout: assets/pickup-blocks.js -> extensionCartUpdate (namespace "ectaroship") -> WC session.
+ * - Classic checkout: assets/pickup-classic.js -> hidden field "ectaroship_pickup" posted with the form.
+ *
+ * @package Ectaroship
  */
-defined('ABSPATH') || exit;
+
+defined( 'ABSPATH' ) || exit;
 
 const ECTAROSHIP_PICKUP_SESSION = 'ectaroship_pickup';
 
-/** Points of a rate, from its meta. */
-function ectaroship_rate_points($rate): array
-{
-    $meta = $rate->get_meta_data();
-    if (empty($meta['ect_points'])) {
-        return [];
-    }
-    $points = json_decode($meta['ect_points'], true);
-    return is_array($points) ? $points : [];
+/**
+ * Points of a rate, from its meta.
+ *
+ * @param WC_Shipping_Rate $rate Rate.
+ * @return array
+ */
+function ectaroship_rate_points( $rate ) {
+	$meta = $rate->get_meta_data();
+	if ( empty( $meta['ect_points'] ) ) {
+		return array();
+	}
+	$points = json_decode( $meta['ect_points'], true );
+	return is_array( $points ) ? $points : array();
 }
 
-/** Keep the internal meta out of order item displays. */
-add_filter('woocommerce_hidden_order_itemmeta', function ($hidden) {
-    return array_merge($hidden, ['ect_service_id', 'ect_pickup_carrier', 'ect_points']);
-});
+/**
+ * Keep the internal meta out of order item displays.
+ */
+add_filter(
+	'woocommerce_hidden_order_itemmeta',
+	function ( $hidden ) {
+		return array_merge( $hidden, array( 'ect_service_id', 'ect_pickup_carrier', 'ect_points' ) );
+	}
+);
+
+/**
+ * Reduce a browser choice to { rateId, id }.
+ *
+ * @param mixed $data Decoded browser data.
+ * @return array|null
+ */
+function ectaroship_clean_choice( $data ) {
+	if ( ! is_array( $data ) || empty( $data['id'] ) || empty( $data['rateId'] ) || ! is_scalar( $data['id'] ) || ! is_scalar( $data['rateId'] ) ) {
+		return null;
+	}
+	return array(
+		'rateId' => sanitize_text_field( (string) $data['rateId'] ),
+		'id'     => sanitize_text_field( (string) $data['id'] ),
+	);
+}
+
+/**
+ * Write _ectaroship_pickup (rebuilt from the server list) and strip ect_points from the order's shipping items.
+ *
+ * @param WC_Order   $order  Order being created.
+ * @param array|null $choice Browser choice { rateId, id }.
+ */
+function ectaroship_write_order_pickup( $order, $choice ) {
+	$order->delete_meta_data( '_ectaroship_pickup' );
+	foreach ( $order->get_shipping_methods() as $item ) {
+		if ( 'ectaroship' !== $item->get_method_id() ) {
+			continue;
+		}
+		$rate_id = $item->get_method_id() . ':' . $item->get_instance_id() . ':' . $item->get_meta( 'ect_service_id' );
+		$point   = ectaroship_rebuild_point( $choice, $rate_id, (string) $item->get_meta( 'ect_pickup_carrier' ), (string) $item->get_meta( 'ect_points' ) );
+		if ( $point ) {
+			$order->update_meta_data( '_ectaroship_pickup', wp_json_encode( $point ) );
+		}
+		// S1: the full point list does not belong on the order.
+		$item->delete_meta_data( 'ect_points' );
+		if ( $item->get_id() ) {
+			$item->save_meta_data();
+		}
+	}
+}
+
+/* ---------- Assets (both checkouts) ---------- */
+
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_wc_endpoint_url( 'order-received' ) ) {
+			return;
+		}
+		$is_block = function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' );
+		$url      = plugins_url( 'assets/', ECTAROSHIP_FILE );
+
+		wp_enqueue_style( 'ectaroship-leaflet', $url . 'vendor/leaflet/leaflet.css', array(), '1.9.4' );
+		wp_enqueue_style( 'ectaroship-pickup', $url . 'pickup.css', array( 'ectaroship-leaflet' ), ECTAROSHIP_VERSION );
+		wp_register_script( 'ectaroship-leaflet', $url . 'vendor/leaflet/leaflet.js', array(), '1.9.4', true );
+		wp_register_script( 'ectaroship-picker', $url . 'pickup-modal.js', array( 'ectaroship-leaflet' ), ECTAROSHIP_VERSION, true );
+		wp_localize_script(
+			'ectaroship-picker',
+			'ectaroshipPickup',
+			array(
+				'map'     => Ectaroship_Api::map_settings(),
+				'strings' => array(
+					'pickupPoint' => __( 'Pickup point', 'ectaroship' ),
+					'change'      => __( 'Change', 'ectaroship' ),
+					'chooseTitle' => __( 'Choose a pickup point', 'ectaroship' ),
+					'choose'      => __( 'Choose this pickup point', 'ectaroship' ),
+					'close'       => __( 'Close', 'ectaroship' ),
+					'list'        => __( 'Pickup points', 'ectaroship' ),
+					'map'         => __( 'Map of pickup points', 'ectaroship' ),
+					/* translators: %s: distance in kilometres, e.g. 0.4 */
+					'distance'    => __( '%s km', 'ectaroship' ),
+					/* translators: %s: pickup point name */
+					'changeFor'   => __( 'Change pickup point: %s', 'ectaroship' ),
+				),
+			)
+		);
+
+		if ( $is_block ) {
+			wp_enqueue_script(
+				'ectaroship-pickup-blocks',
+				$url . 'pickup-blocks.js',
+				array( 'wp-plugins', 'wp-element', 'wp-data', 'wc-blocks-checkout', 'ectaroship-picker' ),
+				ECTAROSHIP_VERSION,
+				true
+			);
+		} else {
+			wp_enqueue_script( 'ectaroship-pickup-classic', $url . 'pickup-classic.js', array( 'jquery', 'ectaroship-picker' ), ECTAROSHIP_VERSION, true );
+		}
+	}
+);
 
 /* ---------- Block checkout ---------- */
 
-add_action('woocommerce_blocks_loaded', function () {
-    if (function_exists('woocommerce_store_api_register_update_callback')) {
-        woocommerce_store_api_register_update_callback([
-            'namespace' => 'ectaroship',
-            'callback'  => function ($data) {
-                WC()->session->set(ECTAROSHIP_PICKUP_SESSION, ectaroship_clean_choice($data));
-            },
-        ]);
-    }
-});
+/**
+ * Register the update callback the block picker talks to. Called from the main file on woocommerce_blocks_loaded
+ * (that action fires before plugins_loaded, so it must be hooked when the plugin file loads).
+ */
+function ectaroship_register_block_callback() {
+	if ( function_exists( 'woocommerce_store_api_register_update_callback' ) ) {
+		woocommerce_store_api_register_update_callback(
+			array(
+				'namespace' => 'ectaroship',
+				'callback'  => function ( $data ) {
+					if ( WC()->session ) {
+						WC()->session->set( ECTAROSHIP_PICKUP_SESSION, ectaroship_clean_choice( $data ) );
+					}
+				},
+			)
+		);
+	}
+}
 
-add_action('wp_enqueue_scripts', function () {
-    if (!function_exists('is_checkout') || !is_checkout()) {
-        return;
-    }
-    wp_enqueue_script(
-        'ectaroship-pickup-blocks',
-        plugins_url('assets/pickup-blocks.js', ECTAROSHIP_FILE),
-        ['wp-plugins', 'wp-element', 'wp-data', 'wc-blocks-checkout'],
-        ECTAROSHIP_VERSION,
-        true
-    );
-    wp_enqueue_style('ectaroship-pickup', plugins_url('assets/pickup.css', ECTAROSHIP_FILE), [], ECTAROSHIP_VERSION);
-});
-
-add_action('woocommerce_store_api_checkout_update_order_from_request', function ($order) {
-    ectaroship_write_order_pickup($order, WC()->session ? WC()->session->get(ECTAROSHIP_PICKUP_SESSION) : null);
-}, 10, 1);
+add_action(
+	'woocommerce_store_api_checkout_update_order_from_request',
+	function ( $order ) {
+		ectaroship_write_order_pickup( $order, WC()->session ? WC()->session->get( ECTAROSHIP_PICKUP_SESSION ) : null );
+	},
+	10,
+	1
+);
 
 /* ---------- Classic checkout ---------- */
 
-add_action('woocommerce_after_shipping_rate', function ($rate) {
-    if (!is_checkout() || has_block('woocommerce/checkout')) {
-        return;
-    }
-    $chosen = WC()->session ? (array) WC()->session->get('chosen_shipping_methods') : [];
-    if (!in_array($rate->get_id(), $chosen, true)) {
-        return;
-    }
-    $points = ectaroship_rate_points($rate);
-    if (!$points) {
-        return;
-    }
-    $saved = WC()->session->get(ECTAROSHIP_PICKUP_SESSION);
-    echo '<div class="ectaroship-pickup"><label for="ectaroship_pickup">' . esc_html__('Pickup point', 'ectaroship') . '</label>';
-    echo '<select name="ectaroship_pickup" id="ectaroship_pickup">';
-    foreach ($points as $p) {
-        $value = wp_json_encode(['rateId' => $rate->get_id(), 'carrier' => $rate->get_meta_data()['ect_pickup_carrier'] ?? ''] + $p);
-        $sel   = ($saved && ($saved['id'] ?? '') === $p['id']) ? ' selected' : '';
-        printf('<option value="%s"%s>%s</option>', esc_attr($value), $sel,
-            esc_html(sprintf('%s, %s %s, %s (%.1f km)', $p['name'], $p['street'], $p['houseNo'], $p['city'], $p['distanceKm'] ?? 0)));
-    }
-    echo '</select></div>';
-});
+add_action(
+	'woocommerce_after_shipping_rate',
+	function ( $rate ) {
+		if ( ! is_checkout() || has_block( 'woocommerce/checkout' ) || 'ectaroship' !== $rate->get_method_id() ) {
+			return;
+		}
+		$chosen = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods' ) : array();
+		if ( ! in_array( $rate->get_id(), $chosen, true ) ) {
+			return;
+		}
+		$points = ectaroship_rate_points( $rate );
+		if ( ! $points ) {
+			return;
+		}
+		printf(
+			'<div class="ectaroship-pickup ectaroship-pickup-classic" data-rate-id="%s" data-points="%s"></div>',
+			esc_attr( $rate->get_id() ),
+			esc_attr( wp_json_encode( $points ) )
+		);
+	}
+);
 
-add_action('woocommerce_checkout_create_order', function ($order) {
-    if (empty($_POST['ectaroship_pickup'])) { // phpcs:ignore WordPress.Security.NonceVerification -- WC verified the checkout nonce
-        return;
-    }
-    $choice = ectaroship_clean_choice(json_decode(wp_unslash($_POST['ectaroship_pickup']), true)); // phpcs:ignore
-    ectaroship_write_order_pickup($order, $choice);
-});
-
-/* ---------- Shared ---------- */
-
-function ectaroship_clean_choice($data): ?array
-{
-    if (!is_array($data) || empty($data['id']) || empty($data['rateId'])) {
-        return null;
-    }
-    $keys = ['rateId', 'carrier', 'id', 'alias', 'name', 'street', 'houseNo', 'postalCode', 'city', 'countryCode'];
-    $out  = [];
-    foreach ($keys as $k) {
-        $out[$k] = isset($data[$k]) ? sanitize_text_field((string) $data[$k]) : '';
-    }
-    return $out;
-}
-
-function ectaroship_write_order_pickup(WC_Order $order, ?array $choice): void
-{
-    $order->delete_meta_data('_ectaroship_pickup');
-    if (!$choice) {
-        return;
-    }
-    foreach ($order->get_shipping_methods() as $item) {
-        $rateId = $item->get_method_id() . ':' . $item->get_instance_id() . ':' . $item->get_meta('ect_service_id');
-        if ($item->get_method_id() === 'ectaroship' && $item->get_meta('ect_pickup_carrier') !== ''
-            && $choice['rateId'] === $rateId) {
-            $order->update_meta_data('_ectaroship_pickup', wp_json_encode($choice));
-            return;
-        }
-    }
-}
+add_action(
+	'woocommerce_checkout_create_order',
+	function ( $order ) {
+		$choice = null;
+		if ( ! empty( $_POST['ectaroship_pickup'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verified the checkout nonce.
+			$choice = ectaroship_clean_choice( json_decode( sanitize_textarea_field( wp_unslash( $_POST['ectaroship_pickup'] ) ), true ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		}
+		ectaroship_write_order_pickup( $order, $choice );
+	}
+);

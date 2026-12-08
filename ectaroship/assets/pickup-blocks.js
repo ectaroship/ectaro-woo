@@ -1,78 +1,99 @@
 /**
- * EC-1623 spike: pickup point picker for the WooCommerce Checkout block.
+ * Ectaroship pickup point picker for the WooCommerce Checkout block.
  * Plain JS (no build step): wp.element.createElement instead of JSX.
- * Shown under the shipping options when the selected rate is an Ectaroship pickup rate
- * (rate meta ect_points). The choice goes to the server with extensionCartUpdate
- * (namespace "ectaroship") and is stored in the WC session; the order gets it at checkout.
+ *
+ * Shown under the shipping options when the selected rate is an Ectaroship pickup rate (rate meta ect_points).
+ * The nearest point is preselected and saved at once; "Change" opens the list + map modal (pickup-modal.js).
+ * The browser only sends { rateId, id } with extensionCartUpdate (namespace "ectaroship"); the server rebuilds the point
+ * from its own answer when the order is created.
  */
 (function () {
-	const { registerPlugin } = window.wp.plugins;
-	const { createElement: el, useEffect, useState } = window.wp.element;
-	const { useSelect } = window.wp.data;
-	const { ExperimentalOrderShippingPackages, extensionCartUpdate } = window.wc.blocksCheckout;
+	'use strict';
+
+	var registerPlugin = window.wp.plugins.registerPlugin;
+	var createElement = window.wp.element.createElement;
+	var useEffect = window.wp.element.useEffect;
+	var useState = window.wp.element.useState;
+	var useSelect = window.wp.data.useSelect;
+	var Slot = window.wc.blocksCheckout.ExperimentalOrderShippingPackages;
+	var extensionCartUpdate = window.wc.blocksCheckout.extensionCartUpdate;
+	var S = (window.ectaroshipPickup || {}).strings || {};
+
+	// Survives a re-mount of the component when the cart refreshes.
+	var remembered = null;
 
 	function metaValue(rate, key) {
-		const m = (rate.meta_data || []).find((x) => x.key === key);
+		var m = (rate.meta_data || []).find(function (x) { return x.key === key; });
 		return m ? m.value : null;
 	}
 
 	function selectedPickupRate(packages) {
-		for (const pkg of packages || []) {
-			for (const rate of pkg.shipping_rates || []) {
-				if (rate.selected && rate.method_id === 'ectaroship' && metaValue(rate, 'ect_points')) {
-					return rate;
+		for (var i = 0; i < (packages || []).length; i++) {
+			var rates = packages[i].shipping_rates || [];
+			for (var j = 0; j < rates.length; j++) {
+				if (rates[j].selected && rates[j].method_id === 'ectaroship' && metaValue(rates[j], 'ect_points')) {
+					return rates[j];
 				}
 			}
 		}
 		return null;
 	}
 
-	function save(rate, point) {
-		return extensionCartUpdate({
-			namespace: 'ectaroship',
-			data: Object.assign({ rateId: rate.rate_id, carrier: metaValue(rate, 'ect_pickup_carrier') || '' }, point),
-		});
+	function save(rateId, id) {
+		return extensionCartUpdate({ namespace: 'ectaroship', data: { rateId: rateId, id: id } });
 	}
 
 	function Picker() {
-		const packages = useSelect((select) => select('wc/store/cart').getShippingRates(), []);
-		const rate = selectedPickupRate(packages);
-		const [chosen, setChosen] = useState(null);
+		var packages = useSelect(function (select) { return select('wc/store/cart').getShippingRates(); }, []);
+		var rate = selectedPickupRate(packages);
+		var state = useState(remembered);
+		var chosen = state[0];
+		var setChosen = state[1];
 
-		let points = [];
+		var points = [];
 		if (rate) {
 			try { points = JSON.parse(metaValue(rate, 'ect_points')) || []; } catch (e) { points = []; }
 		}
-		const rateId = rate ? rate.rate_id : null;
-		const firstId = points.length ? points[0].id : null;
+		var rateId = rate ? rate.rate_id : null;
+		var idsKey = points.map(function (p) { return p.id; }).join('|');
 
-		// Default to the nearest point so an order never leaves without one.
-		useEffect(() => {
-			if (rate && points.length && (!chosen || chosen.rateId !== rateId || !points.some((p) => p.id === chosen.id))) {
-				const p = points[0];
-				setChosen({ rateId, id: p.id });
-				save(rate, p);
+		function choose(p) {
+			remembered = { rateId: rateId, id: p.id };
+			setChosen(remembered);
+			save(rateId, p.id);
+		}
+
+		// Preselect the nearest point so an order does not leave without one; also after the list changes (address change).
+		useEffect(function () {
+			if (rate && points.length && (!chosen || chosen.rateId !== rateId || !points.some(function (p) { return p.id === chosen.id; }))) {
+				choose(points[0]);
 			}
-		}, [rateId, firstId]);
+		}, [rateId, idsKey]);
 
 		if (!rate || !points.length) {
 			return null;
 		}
-		return el('div', { className: 'ectaroship-pickup' },
-			el('label', { htmlFor: 'ectaroship-pickup-select' }, 'Afhaalpunt / Pickup point'),
-			el('select', {
-				id: 'ectaroship-pickup-select',
-				value: chosen && chosen.rateId === rateId ? chosen.id : firstId,
-				onChange: (e) => {
-					const p = points.find((x) => x.id === e.target.value);
-					if (p) { setChosen({ rateId, id: p.id }); save(rate, p); }
-				},
-			}, points.map((p) => el('option', { key: p.id, value: p.id },
-				`${p.name}, ${p.street} ${p.houseNo}, ${p.city}` + (p.distanceKm != null ? ` (${Number(p.distanceKm).toFixed(1)} km)` : '')))));
+		var current = chosen && chosen.rateId === rateId ? points.find(function (p) { return p.id === chosen.id; }) : null;
+		current = current || points[0];
+		var l = window.EctaroshipPicker.lines(current);
+
+		return createElement('div', { className: 'ectaroship-pickup' },
+			createElement('div', { className: 'ectaroship-pickup-label' }, S.pickupPoint || 'Pickup point'),
+			createElement('div', { className: 'ectaroship-pickup-chosen' },
+				createElement('span', { className: 'ectaroship-pickup-name' }, l.name),
+				createElement('span', { className: 'ectaroship-pickup-address' }, l.address + (l.distance ? ' (' + l.distance + ')' : ''))),
+			createElement('button', {
+				type: 'button',
+				className: 'ectaroship-change',
+				'aria-label': (S.changeFor || 'Change pickup point: %s').replace('%s', l.name),
+				onClick: function (e) {
+					window.EctaroshipPicker.open({ points: points, selectedId: current.id, trigger: e.currentTarget, onSelect: choose });
+				}
+			}, S.change || 'Change'));
 	}
 
 	registerPlugin('ectaroship-pickup', {
 		scope: 'woocommerce-checkout',
-		render: () => el(ExperimentalOrderShippingPackages, null, el(Picker)),
+		render: function () { return createElement(Slot, null, createElement(Picker)); }
 	});
 })();

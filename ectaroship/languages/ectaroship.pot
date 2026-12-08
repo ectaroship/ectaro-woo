@@ -1,0 +1,174 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Ectaroship for WooCommerce package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Ectaroship for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaroship/\n"
+"POT-Creation-Date: 2026-12-08 17:28+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. translators: %s: minimum WooCommerce version
+#: ectaroship.php:62
+#, php-format
+msgid ""
+"Ectaroship for WooCommerce needs WooCommerce %s or newer and is inactive "
+"until then."
+msgstr ""
+
+#: ectaroship.php:108
+msgid "Settings"
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: includes/class-ectaroship-api.php:181
+#, php-format
+msgid "HTTP status %d"
+msgstr ""
+
+#: includes/class-ectaroship-api.php:185
+msgid "Unreadable answer"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:37
+#: includes/class-ectaroship-settings.php:54
+#: includes/class-ectaroship-shipping-method.php:24
+msgid "Ectaroship"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:56
+msgid ""
+"Live shipping rates and pickup points from your Ectaroship account. After "
+"connecting, add \"Ectaroship\" as a shipping method to a shipping zone."
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:64
+msgid "Connection key"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:65
+msgid ""
+"Normally filled in automatically when you connect. Paste it here only if you "
+"were asked to (64 characters, 0-9 and a-f)."
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:92
+msgid "Connection"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:95
+msgid "Connection key:"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:96
+msgid "present"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:96
+msgid "missing"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:99
+msgid "Last request to Ectaroship:"
+msgstr ""
+
+#. translators: %s: date and time
+#: includes/class-ectaroship-settings.php:105
+#, php-format
+msgid "OK (%s)"
+msgstr ""
+
+#. translators: 1: date and time, 2: reason
+#: includes/class-ectaroship-settings.php:108
+#, php-format
+msgid "failed (%1$s): %2$s"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:111
+msgid "no request yet"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:117
+msgid "Connect to Ectaroship"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:131
+msgid "API base"
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:134
+msgid ""
+"Read only. Developers can override it with the constant ECTAROSHIP_API_BASE "
+"in wp-config.php."
+msgstr ""
+
+#: includes/class-ectaroship-settings.php:156
+msgid ""
+"The connection key must be 64 characters (0-9 and a-f). It was not saved."
+msgstr ""
+
+#: includes/class-ectaroship-shipping-method.php:25
+msgid "Live shipping rates and pickup points from Ectaroship."
+msgstr ""
+
+#: includes/class-ectaroship-shipping-method.php:36
+msgid "Tax status"
+msgstr ""
+
+#: includes/class-ectaroship-shipping-method.php:41
+msgid "Taxable"
+msgstr ""
+
+#: includes/class-ectaroship-shipping-method.php:42
+msgctxt "Tax status"
+msgid "None"
+msgstr ""
+
+#: includes/pickup.php:106
+msgid "Pickup point"
+msgstr ""
+
+#: includes/pickup.php:107
+msgid "Change"
+msgstr ""
+
+#: includes/pickup.php:108
+msgid "Choose a pickup point"
+msgstr ""
+
+#: includes/pickup.php:109
+msgid "Choose this pickup point"
+msgstr ""
+
+#: includes/pickup.php:110
+msgid "Close"
+msgstr ""
+
+#: includes/pickup.php:111
+msgid "Pickup points"
+msgstr ""
+
+#: includes/pickup.php:112
+msgid "Map of pickup points"
+msgstr ""
+
+#. translators: %s: distance in kilometres, e.g. 0.4
+#: includes/pickup.php:114
+#, php-format
+msgid "%s km"
+msgstr ""
+
+#. translators: %s: pickup point name
+#: includes/pickup.php:116
+#, php-format
+msgid "Change pickup point: %s"
+msgstr ""

@@ -1,0 +1,249 @@
+<?php
+/**
+ * Ectaroship API client: connection key, API base, request, cache and circuit breaker.
+ *
+ * @package Ectaroship
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Talks to the Ectaroship rates endpoint. Never throws.
+ */
+class Ectaroship_Api {
+
+	const OPT_KEY       = 'ectaroship_connection_key';
+	const OPT_MAP       = 'ectaroship_map';
+	const OPT_LAST_CALL = 'ectaroship_last_call';
+	const T_DOWN        = 'ectaroship_api_down';
+	const T_FAILS       = 'ectaroship_api_fails';
+	const TIMEOUT       = 5;
+	const TTL_CAP       = 600;
+
+	/**
+	 * API base without trailing slash. Constant ECTAROSHIP_API_BASE (wp-config.php) wins.
+	 *
+	 * @return string
+	 */
+	public static function api_base() {
+		$base = 'https://api.ectaro.com';
+		if ( defined( 'ECTAROSHIP_API_BASE' ) && is_string( ECTAROSHIP_API_BASE ) && '' !== trim( ECTAROSHIP_API_BASE ) ) {
+			$base = trim( ECTAROSHIP_API_BASE );
+		}
+		return untrailingslashit( $base );
+	}
+
+	/**
+	 * The stored connection key, or '' when missing / malformed.
+	 *
+	 * @return string
+	 */
+	public static function connection_key() {
+		$key = get_option( self::OPT_KEY, '' );
+		return ectaroship_is_valid_key( $key ) ? strtolower( $key ) : '';
+	}
+
+	/**
+	 * Is the breaker open (API considered down)?
+	 *
+	 * @return bool
+	 */
+	public static function is_down() {
+		return (bool) get_transient( self::T_DOWN );
+	}
+
+	/**
+	 * Reset the breaker and the last-call status (used when the key changes).
+	 */
+	public static function reset_state() {
+		delete_transient( self::T_DOWN );
+		delete_transient( self::T_FAILS );
+		delete_option( self::OPT_LAST_CALL );
+	}
+
+	/**
+	 * Context of this calculation: "checkout" on the checkout page / checkout block requests, else "cart".
+	 *
+	 * @return string
+	 */
+	public static function context() {
+		if ( function_exists( 'is_checkout' ) && is_checkout() && ! self::is_store_api_request() ) {
+			return 'checkout';
+		}
+		if ( self::is_store_api_request() ) {
+			$route = self::rest_route();
+			if ( '/wc/store/v1/checkout' === substr( $route, 0, 21 ) || '/wc/store/checkout' === substr( $route, 0, 18 ) ) {
+				return 'checkout';
+			}
+			// Cart updates made by the checkout block: judge by the page the request came from.
+			$referer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
+			if ( '' !== $referer && function_exists( 'wc_get_checkout_url' ) ) {
+				$ref_path  = untrailingslashit( (string) wp_parse_url( $referer, PHP_URL_PATH ) );
+				$page_path = untrailingslashit( (string) wp_parse_url( wc_get_checkout_url(), PHP_URL_PATH ) );
+				if ( '' !== $page_path && $ref_path === $page_path ) {
+					return 'checkout';
+				}
+			}
+			return 'cart';
+		}
+		if ( defined( 'WOOCOMMERCE_CHECKOUT' ) && WOOCOMMERCE_CHECKOUT ) {
+			return 'checkout';
+		}
+		return 'cart';
+	}
+
+	/**
+	 * Is this a WooCommerce Store API request?
+	 *
+	 * @return bool
+	 */
+	private static function is_store_api_request() {
+		return 0 === strpos( self::rest_route(), '/wc/store' );
+	}
+
+	/**
+	 * Current REST route (pretty permalinks or ?rest_route=), or ''.
+	 *
+	 * @return string
+	 */
+	private static function rest_route() {
+		if ( ! defined( 'REST_REQUEST' ) || ! REST_REQUEST ) {
+			return '';
+		}
+		if ( ! empty( $GLOBALS['wp']->query_vars['rest_route'] ) ) {
+			return '/' . ltrim( (string) $GLOBALS['wp']->query_vars['rest_route'], '/' );
+		}
+		if ( isset( $_GET['rest_route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return '/' . ltrim( sanitize_text_field( wp_unslash( $_GET['rest_route'] ) ), '/' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
+		$pos  = strpos( $path, '/' . rest_get_url_prefix() . '/' );
+		return false === $pos ? '' : substr( $path, $pos + strlen( rest_get_url_prefix() ) + 1 );
+	}
+
+	/**
+	 * Get the rates answer for this request body: from cache, or from the API.
+	 *
+	 * @param string $key  Connection key.
+	 * @param array  $body Request body.
+	 * @return array|null array( rates, map, ttlSeconds ) or null (failure / breaker open).
+	 */
+	public static function rates( $key, array $body ) {
+		if ( self::is_down() ) {
+			return null;
+		}
+		$cache_key = ectaroship_cache_key( $key, $body );
+		$cached    = get_transient( $cache_key );
+		if ( is_array( $cached ) && isset( $cached['rates'] ) ) {
+			return $cached;
+		}
+
+		$answer = self::call( $key, $body );
+		if ( null === $answer ) {
+			return null;
+		}
+		$ttl = isset( $answer['ttlSeconds'] ) && is_numeric( $answer['ttlSeconds'] ) ? (int) $answer['ttlSeconds'] : 60;
+		$ttl = min( $ttl, self::TTL_CAP );
+		if ( $ttl > 0 ) {
+			set_transient( $cache_key, $answer, $ttl );
+		}
+		return $answer;
+	}
+
+	/**
+	 * One real call. Records the outcome, feeds the breaker.
+	 *
+	 * @param string $key  Connection key.
+	 * @param array  $body Request body.
+	 * @return array|null
+	 */
+	private static function call( $key, array $body ) {
+		$url      = self::api_base() . '/v3/woocommerce/shipping-rates/' . rawurlencode( $key );
+		$response = wp_remote_post(
+			$url,
+			array(
+				'timeout' => self::TIMEOUT,
+				'headers' => array(
+					'Content-Type'        => 'application/json',
+					'X-Ectaroship-Plugin' => ECTAROSHIP_VERSION,
+				),
+				'body'    => wp_json_encode( $body ),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return self::failed( $response->get_error_message() );
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( 200 !== $code ) {
+			/* translators: %d: HTTP status code */
+			return self::failed( sprintf( __( 'HTTP status %d', 'ectaroship' ), $code ) );
+		}
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( ! is_array( $data ) || ! isset( $data['rates'] ) || ! is_array( $data['rates'] ) ) {
+			return self::failed( __( 'Unreadable answer', 'ectaroship' ) );
+		}
+
+		$map = ectaroship_clean_map( isset( $data['map'] ) ? $data['map'] : null );
+		if ( $map ) {
+			update_option( self::OPT_MAP, $map, false );
+		}
+		update_option(
+			self::OPT_LAST_CALL,
+			array(
+				'ok'   => true,
+				'time' => time(),
+				'msg'  => '',
+			),
+			false
+		);
+		delete_transient( self::T_FAILS );
+
+		return array(
+			'rates'      => $data['rates'],
+			'map'        => $map,
+			'ttlSeconds' => isset( $data['ttlSeconds'] ) ? $data['ttlSeconds'] : null,
+		);
+	}
+
+	/**
+	 * Record a failure and maybe open the breaker.
+	 *
+	 * @param string $message Reason (stored for the settings page).
+	 * @return null
+	 */
+	private static function failed( $message ) {
+		update_option(
+			self::OPT_LAST_CALL,
+			array(
+				'ok'   => false,
+				'time' => time(),
+				'msg'  => wp_strip_all_tags( (string) $message ),
+			),
+			false
+		);
+		list( $state, $trip ) = ectaroship_breaker_next( get_transient( self::T_FAILS ), time(), 60 );
+		set_transient( self::T_FAILS, $state, max( 1, 60 - ( time() - $state['t'] ) ) );
+		if ( $trip ) {
+			set_transient( self::T_DOWN, 1, 60 );
+		}
+		return null;
+	}
+
+	/**
+	 * Map settings for the pickers (last good answer, else the OSM default).
+	 *
+	 * @return array
+	 */
+	public static function map_settings() {
+		$map = ectaroship_clean_map( get_option( self::OPT_MAP ) );
+		if ( $map ) {
+			return $map;
+		}
+		return array(
+			'tileUrl'     => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+			'attribution' => '© OpenStreetMap contributors',
+		);
+	}
+}

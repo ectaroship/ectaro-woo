@@ -1,0 +1,87 @@
+=== Ectaroship for WooCommerce ===
+Contributors: ectaro
+Tags: shipping, woocommerce, pickup point, checkout, dpd
+Requires at least: 6.2
+Tested up to: 7.1
+Requires PHP: 7.4
+WC requires at least: 8.0
+WC tested up to: 11.3
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Live Ectaroship shipping rates and pickup point selection (list and map) in the WooCommerce checkout.
+
+== Description ==
+
+Ectaroship for WooCommerce shows your Ectaroship shipping rates to your customers at checkout, and lets them choose a pickup point (for example a DPD or PostNL pickup location) from a list and a map.
+
+* Live rates from your Ectaroship account, based on the cart, the destination and your Ectaroship shipping rules.
+* Works with the WooCommerce Checkout block and with the classic (shortcode) checkout.
+* Pickup point picker with a list and a map; the nearest point is preselected.
+* The chosen pickup point is saved on the order, so the label is printed to that point.
+* Compatible with High-Performance Order Storage (HPOS).
+* If Ectaroship cannot be reached, checkout keeps working: the Ectaroship rates are simply not shown and your other shipping methods remain.
+
+You need an Ectaroship account. The plugin does nothing until it is connected.
+
+== Installation ==
+
+1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required.
+2. Go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect to Ectaroship**. Log in to Ectaroship, confirm the store, and approve the access request in WordPress. The connection key is filled in automatically. (If you were given a connection key, you can also paste it in the "Connection key" field.)
+3. Go to WooCommerce > Settings > Shipping, open a shipping zone, click **Add shipping method** and add **Ectaroship**.
+4. Turn on checkout rates for your store in your Ectaroship account.
+
+== Frequently Asked Questions ==
+
+= Do I need an Ectaroship account? =
+
+Yes. The rates come from your Ectaroship account and follow the settings you make there.
+
+= What happens when Ectaroship is down or slow? =
+
+Requests stop after 5 seconds. After two failures within a minute the plugin stops asking for a minute and shows no Ectaroship rates, so the checkout is never blocked. Other shipping methods keep working.
+
+= How are taxes handled? =
+
+Ectaroship returns the price the customer pays including VAT. If your store calculates taxes and the shipping method is "Taxable", the plugin hands WooCommerce the price without VAT and WooCommerce adds its own tax. For non-EU deliveries with duties included, the price is used as is and no tax is added. When your store's shipping tax rate differs from the VAT rate in your Ectaroship account, your store's tax rate wins.
+
+= Can I use a different API address (staging)? =
+
+Developers can define `ECTAROSHIP_API_BASE` in wp-config.php. The setting page shows the address in use, read only.
+
+= Which data is stored in my shop? =
+
+The connection key, the map settings from the last answer, the time and result of the last request, and short-lived cached answers. On the order: the shipping line (Ectaroship service) and the chosen pickup point. Everything is removed when you delete the plugin.
+
+== External services ==
+
+This plugin connects to services outside your website.
+
+= Ectaroship API (api.ectaro.com) =
+
+Used to calculate shipping rates and to find pickup points.
+
+* What is sent: the store URL, the store currency and locale, the delivery country, state, postcode and city (not the street address), the cart lines (product id, SKU, EAN, name, quantity, weight, dimensions, price) and the cart total, and your connection key as part of the request address.
+* When: every time WooCommerce calculates shipping for a cart or checkout that uses the Ectaroship shipping method (results are cached for up to 10 minutes).
+* Service provided by Ectaro. Terms of service: https://ectaroship.nl/terms - Privacy policy: https://ectaroship.nl/privacy
+
+The address defaults to https://api.ectaro.com and can be overridden by the store owner with the `ECTAROSHIP_API_BASE` constant.
+
+= Map tiles (default host: tile.openstreetmap.org) =
+
+Used to draw the map in the pickup point picker. The map is only loaded when the customer opens the picker on the checkout page.
+
+* What is sent: the customer's browser requests map images directly from the tile host, so the host receives the customer's IP address and the map area being viewed (tile coordinates).
+* The tile host is chosen by Ectaroship's server and is sent with the shipping rates, so Ectaroship can change it without a plugin update. The default is OpenStreetMap: https://tile.openstreetmap.org - Tile usage policy: https://operations.osmfoundation.org/policies/tiles/ - Privacy policy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
+* The map library Leaflet 1.9.4 (BSD 2-Clause) is bundled with the plugin and loaded from your own site.
+
+== Changelog ==
+
+= 0.1.0 =
+* First release: live rates, pickup point picker (list and map) for the block and classic checkout, connection settings.
+
+== Upgrade Notice ==
+
+= 0.1.0 =
+First release.

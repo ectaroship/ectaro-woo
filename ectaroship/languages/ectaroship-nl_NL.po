@@ -1,0 +1,119 @@
+# Dutch translation of Ectaroship for WooCommerce.
+# Copyright (C) Ectaro
+# This file is distributed under the same license as the plugin.
+msgid ""
+msgstr ""
+"Project-Id-Version: Ectaroship for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaroship/\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: nl_NL\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: ectaroship\n"
+
+#, php-format
+msgid "Ectaroship for WooCommerce needs WooCommerce %s or newer and is inactive until then."
+msgstr "Ectaroship for WooCommerce vereist WooCommerce %s of nieuwer en is inactief totdat dat het geval is."
+
+msgid "Settings"
+msgstr "Instellingen"
+
+#, php-format
+msgid "HTTP status %d"
+msgstr "HTTP-status %d"
+
+msgid "Unreadable answer"
+msgstr "Onleesbaar antwoord"
+
+msgid "Ectaroship"
+msgstr "Ectaroship"
+
+msgid "Live shipping rates and pickup points from your Ectaroship account. After connecting, add \"Ectaroship\" as a shipping method to a shipping zone."
+msgstr "Live verzendtarieven en afhaalpunten vanuit je Ectaroship-account. Voeg na het koppelen “Ectaroship” toe als verzendmethode aan een verzendzone."
+
+msgid "Connection key"
+msgstr "Verbindingssleutel"
+
+msgid "Normally filled in automatically when you connect. Paste it here only if you were asked to (64 characters, 0-9 and a-f)."
+msgstr "Wordt normaal automatisch ingevuld bij het koppelen. Plak hem hier alleen als dat gevraagd is (64 tekens, 0-9 en a-f)."
+
+msgid "Connection"
+msgstr "Verbinding"
+
+msgid "Connection key:"
+msgstr "Verbindingssleutel:"
+
+msgid "present"
+msgstr "aanwezig"
+
+msgid "missing"
+msgstr "ontbreekt"
+
+msgid "Last request to Ectaroship:"
+msgstr "Laatste aanvraag naar Ectaroship:"
+
+#, php-format
+msgid "OK (%s)"
+msgstr "OK (%s)"
+
+#, php-format
+msgid "failed (%1$s): %2$s"
+msgstr "mislukt (%1$s): %2$s"
+
+msgid "no request yet"
+msgstr "nog geen aanvraag"
+
+msgid "Connect to Ectaroship"
+msgstr "Verbinden met Ectaroship"
+
+msgid "API base"
+msgstr "API-basis"
+
+msgid "Read only. Developers can override it with the constant ECTAROSHIP_API_BASE in wp-config.php."
+msgstr "Alleen lezen. Ontwikkelaars kunnen dit overschrijven met de constante ECTAROSHIP_API_BASE in wp-config.php."
+
+msgid "The connection key must be 64 characters (0-9 and a-f). It was not saved."
+msgstr "De verbindingssleutel moet 64 tekens zijn (0-9 en a-f). Hij is niet opgeslagen."
+
+msgid "Live shipping rates and pickup points from Ectaroship."
+msgstr "Live verzendtarieven en afhaalpunten van Ectaroship."
+
+msgid "Tax status"
+msgstr "Belastingstatus"
+
+msgid "Taxable"
+msgstr "Belastbaar"
+
+msgctxt "Tax status"
+msgid "None"
+msgstr "Geen"
+
+msgid "Pickup point"
+msgstr "Afhaalpunt"
+
+msgid "Change"
+msgstr "Wijzigen"
+
+msgid "Choose a pickup point"
+msgstr "Kies een afhaalpunt"
+
+msgid "Choose this pickup point"
+msgstr "Dit afhaalpunt kiezen"
+
+msgid "Close"
+msgstr "Sluiten"
+
+msgid "Pickup points"
+msgstr "Afhaalpunten"
+
+msgid "Map of pickup points"
+msgstr "Kaart met afhaalpunten"
+
+#, php-format
+msgid "%s km"
+msgstr "%s km"
+
+#, php-format
+msgid "Change pickup point: %s"
+msgstr "Afhaalpunt wijzigen: %s"
