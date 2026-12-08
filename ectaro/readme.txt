@@ -64,7 +64,7 @@ Used to calculate shipping rates and to find pickup points.
 
 * What is sent: the store URL, the store currency and locale, the delivery country, state, postcode and city (not the street address), the cart lines (product id, SKU, EAN, name, quantity, weight, dimensions, price) and the cart total, and your connection key as part of the request address.
 * When: every time WooCommerce calculates shipping for a cart or checkout that uses the Ectaroship shipping method (results are cached for up to 10 minutes).
-* Service provided by Ectaro. Terms of service: https://ectaroship.nl/terms - Privacy policy: https://ectaroship.nl/privacy
+* Service provided by Ectaro. Terms of service: https://ectaroship.nl/terms-of-use/ - Privacy policy: https://ectaroship.nl/privacy-policy/
 
 The address defaults to https://api.ectaro.com and can be overridden by the store owner with the `ECTAROSHIP_API_BASE` constant.
 
