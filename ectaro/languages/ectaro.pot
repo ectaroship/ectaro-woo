@@ -6,7 +6,7 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Ectaro for WooCommerce 0.1.0\n"
+"Project-Id-Version: Ectaro for WooCommerce 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaro/\n"
 "POT-Creation-Date: 2026-12-08 19:19+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -179,4 +179,25 @@ msgstr ""
 #: includes/pickup.php:134
 #, php-format
 msgid "Change pickup point: %s"
+msgstr ""
+
+msgid "You do not have permission to do this."
+msgstr ""
+
+msgid "Request sent. Reload this page in a few seconds."
+msgstr ""
+
+msgid "Connected to Ectaroship. Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr ""
+
+msgid "Connect your store to Ectaroship"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below."
+msgstr ""
+
+msgid "No Ectaroship account yet? Sign up first:"
 msgstr ""

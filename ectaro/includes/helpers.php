@@ -295,3 +295,15 @@ function ectaroship_is_valid_key( $key ) {
 function ectaroship_clean_title( $title ) {
 	return sanitize_text_field( html_entity_decode( (string) $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 }
+
+/**
+ * Should the one-shot "hello" after Activate be sent now?
+ *
+ * @param mixed $pending  Value of the one-shot option.
+ * @param bool  $has_key  A connection key is already stored.
+ * @param bool  $can      The current user can manage WooCommerce.
+ * @return bool
+ */
+function ectaroship_hello_due( $pending, $has_key, $can ) {
+	return ! empty( $pending ) && $can && ! $has_key;
+}

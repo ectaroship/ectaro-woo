@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,10 +27,10 @@ You need an Ectaroship account. The plugin does nothing until it is connected.
 
 == Installation ==
 
-1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required.
-2. Go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect to Ectaroship**. Approve the access request in WordPress, then log in to Ectaroship and complete the connection. Once checkout rates are switched on in Ectaroship, the connection key is filled in automatically. (If you were given a connection key, you can also paste it in the "Connection key" field.)
+1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required. If your store is already connected in Ectaroship, it is connected automatically within a few seconds: reload WooCommerce > Settings > Shipping > Ectaroship to see "Connected to Ectaroship".
+2. Otherwise, go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect your store to Ectaroship**. Approve the access request in WordPress, then log in to Ectaroship and complete the connection. (If you were given a connection key, you can also paste it in the "Connection key" field.)
 3. Go to WooCommerce > Settings > Shipping, open a shipping zone, click **Add shipping method** and add **Ectaroship**.
-4. Turn on checkout rates for your store in your Ectaroship account.
+4. Turn on "Show Ectaroship rates" for your store in your Ectaroship account.
 
 == Frequently Asked Questions ==
 
@@ -66,7 +66,15 @@ Used to calculate shipping rates and to find pickup points.
 * When: every time WooCommerce calculates shipping for a cart or checkout that uses the Ectaroship shipping method (results are cached for up to 10 minutes).
 * Service provided by Ectaro. Terms of service: https://ectaroship.nl/terms-of-use/ - Privacy policy: https://ectaroship.nl/privacy-policy/
 
-The **Connect to Ectaroship** button opens the same address in the browser (with your store URL) to start WooCommerce's standard API access request; nothing is sent until you approve it.
+= Ectaroship API: announcing the plugin =
+
+Used to let Ectaroship know the plugin is installed on your store, so a store that is already connected in Ectaroship gets its connection key without any copying.
+
+* What is sent: the store URL only. The answer carries no data; if your store is already connected in Ectaroship, Ectaroship then writes the connection key into your store through the plugin's own settings API.
+* When: once, right after you click Activate for the plugin (only if no connection key is stored yet), and each time you click the **Try again** button on the plugin's settings page. Never on page load, on a schedule or in the background.
+* Address: https://api.ectaro.com/platform/v1/callback/woocommerce_plugin_hello (same service, terms and privacy policy as above).
+
+The **Connect your store to Ectaroship** button only opens an Ectaroship address in your browser (with your store URL) to start WooCommerce's standard API access request. Nothing is shared with Ectaroship until you approve that request in WordPress.
 
 The address defaults to https://api.ectaro.com and can be overridden by the store owner with the `ECTAROSHIP_API_BASE` constant.
 
@@ -80,10 +88,17 @@ Used to draw the map in the pickup point picker. The map is only loaded when the
 
 == Changelog ==
 
+= 0.1.1 =
+* The plugin tells Ectaroship it was installed (once after Activate, and on the Try again button), so stores already connected in Ectaroship get their connection key automatically.
+* Settings page: clear connected / not connected state, Try again button, sign-up link.
+
 = 0.1.0 =
 * First release: live rates, pickup point picker (list and map) for the block and classic checkout, connection settings.
 
 == Upgrade Notice ==
+
+= 0.1.1 =
+Automatic connection for stores already connected in Ectaroship.
 
 = 0.1.0 =
 First release.

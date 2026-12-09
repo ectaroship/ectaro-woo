@@ -18,6 +18,8 @@ class Ectaroship_Settings {
 	 * Hook in.
 	 */
 	public static function init() {
+		add_action( 'admin_init', array( __CLASS__, 'maybe_send_hello' ) );
+		add_action( 'admin_post_ectaroship_hello', array( __CLASS__, 'handle_try_again' ) );
 		add_filter( 'woocommerce_get_sections_shipping', array( __CLASS__, 'add_section' ) );
 		add_filter( 'woocommerce_get_settings_shipping', array( __CLASS__, 'get_settings' ), 10, 2 );
 		add_action( 'woocommerce_admin_field_ectaroship_logo', array( __CLASS__, 'render_logo' ) );
@@ -26,6 +28,43 @@ class Ectaroship_Settings {
 		add_filter( 'woocommerce_admin_settings_sanitize_option_' . Ectaroship_Api::OPT_KEY, array( __CLASS__, 'sanitize_key' ), 10, 3 );
 		add_action( 'update_option_' . Ectaroship_Api::OPT_KEY, array( 'Ectaroship_Api', 'reset_state' ) );
 		add_action( 'add_option_' . Ectaroship_Api::OPT_KEY, array( 'Ectaroship_Api', 'reset_state' ) );
+	}
+
+	/**
+	 * The page after the user's Activate click: send the one-shot hello, once, without waiting for the answer.
+	 */
+	public static function maybe_send_hello() {
+		$pending = get_option( Ectaroship_Api::OPT_HELLO );
+		if ( ! ectaroship_hello_due( $pending, '' !== Ectaroship_Api::connection_key(), current_user_can( 'manage_woocommerce' ) ) ) {
+			if ( $pending && current_user_can( 'manage_woocommerce' ) ) {
+				delete_option( Ectaroship_Api::OPT_HELLO ); // Already connected: nothing to announce.
+			}
+			return;
+		}
+		delete_option( Ectaroship_Api::OPT_HELLO );
+		Ectaroship_Api::send_hello( false );
+	}
+
+	/**
+	 * The Try again button: nonce and capability checked, sends the hello, goes back to the settings page.
+	 */
+	public static function handle_try_again() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'ectaro' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'ectaroship_hello' );
+		Ectaroship_Api::send_hello( true );
+		wp_safe_redirect( add_query_arg( 'ectaroship_hello', '1', self::settings_url() ) );
+		exit;
+	}
+
+	/**
+	 * URL of our settings section.
+	 *
+	 * @return string
+	 */
+	public static function settings_url() {
+		return admin_url( 'admin.php?page=wc-settings&tab=shipping&section=' . self::SECTION );
 	}
 
 	/**
@@ -97,20 +136,27 @@ class Ectaroship_Settings {
 	}
 
 	/**
-	 * Status row + Connect button.
+	 * Status row, Connect / Try again buttons.
 	 */
 	public static function render_status() {
 		$has_key = '' !== Ectaroship_Api::connection_key();
 		$last    = get_option( Ectaroship_Api::OPT_LAST_CALL );
-		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() );
+		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() ) . '&from=plugin';
+		$retry   = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
 		?>
 		<tr valign="top">
 			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'ectaro' ); ?></th>
 			<td class="forminp">
+				<?php if ( isset( $_GET['ectaroship_hello'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches a fixed notice on. ?>
+					<div class="notice notice-info inline"><p><?php esc_html_e( 'Request sent. Reload this page in a few seconds.', 'ectaro' ); ?></p></div>
+				<?php endif; ?>
 				<p>
 					<strong><?php esc_html_e( 'Connection key:', 'ectaro' ); ?></strong>
 					<?php echo $has_key ? esc_html__( 'present', 'ectaro' ) : esc_html__( 'missing', 'ectaro' ); ?>
 				</p>
+				<?php if ( $has_key ) : ?>
+					<p><?php esc_html_e( "Connected to Ectaroship. Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel.", 'ectaro' ); ?></p>
+				<?php endif; ?>
 				<p>
 					<strong><?php esc_html_e( 'Last request to Ectaroship:', 'ectaro' ); ?></strong>
 					<?php
@@ -128,11 +174,21 @@ class Ectaroship_Settings {
 					}
 					?>
 				</p>
-				<p>
-					<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>" target="_blank" rel="noopener">
-						<?php esc_html_e( 'Connect to Ectaroship', 'ectaro' ); ?>
-					</a>
-				</p>
+				<?php if ( ! $has_key ) : ?>
+					<p>
+						<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>" target="_blank" rel="noopener">
+							<?php esc_html_e( 'Connect your store to Ectaroship', 'ectaro' ); ?>
+						</a>
+						<a class="button" href="<?php echo esc_url( $retry ); ?>">
+							<?php esc_html_e( 'Try again', 'ectaro' ); ?>
+						</a>
+					</p>
+					<p class="description"><?php esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' ); ?></p>
+					<p class="description">
+						<?php esc_html_e( 'No Ectaroship account yet? Sign up first:', 'ectaro' ); ?>
+						<a href="https://app.ectaroship.nl/register" target="_blank" rel="noopener">https://app.ectaroship.nl/register</a>
+					</p>
+				<?php endif; ?>
 			</td>
 		</tr>
 		<?php

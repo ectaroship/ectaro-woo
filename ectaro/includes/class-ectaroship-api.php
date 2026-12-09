@@ -17,6 +17,7 @@ class Ectaroship_Api {
 	const OPT_LAST_CALL = 'ectaroship_last_call';
 	const T_DOWN        = 'ectaroship_api_down';
 	const T_FAILS       = 'ectaroship_api_fails';
+	const OPT_HELLO     = 'ectaroship_hello_pending';
 	const TIMEOUT       = 5;
 	const TTL_CAP       = 600;
 
@@ -41,6 +42,34 @@ class Ectaroship_Api {
 	public static function connection_key() {
 		$key = get_option( self::OPT_KEY, '' );
 		return ectaroship_is_valid_key( $key ) ? strtolower( $key ) : '';
+	}
+
+	/**
+	 * Tell Ectaroship the plugin is installed on this store ("hello"). Only ever called after a user click
+	 * (Activate, or the Try again button). The answer is 202 without a body: if the store is already connected,
+	 * Ectaroship pushes the connection key into this store through the plugin's REST settings; the plugin never
+	 * receives a key in the response.
+	 *
+	 * @param bool $blocking Wait for the answer (Try again) or fire and forget (after Activate).
+	 * @return bool True when the request was accepted (non-blocking: when it was handed off without error).
+	 */
+	public static function send_hello( $blocking ) {
+		$response = wp_remote_post(
+			self::api_base() . '/platform/v1/callback/woocommerce_plugin_hello',
+			array(
+				'timeout'  => self::TIMEOUT,
+				'blocking' => (bool) $blocking,
+				'headers'  => array(
+					'Content-Type'        => 'application/json',
+					'X-Ectaroship-Plugin' => ECTAROSHIP_VERSION,
+				),
+				'body'     => wp_json_encode( array( 'shop' => home_url() ) ),
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			return false;
+		}
+		return ! $blocking || 202 === (int) wp_remote_retrieve_response_code( $response );
 	}
 
 	/**

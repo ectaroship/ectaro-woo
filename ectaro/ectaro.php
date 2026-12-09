@@ -3,7 +3,7 @@
  * Plugin Name:       Ectaro
  * Plugin URI:        https://ectaroship.nl
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
- * Version:           0.1.0
+ * Version:           0.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Author:            Ectaro
@@ -20,7 +20,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECTAROSHIP_VERSION', '0.1.0' );
+define( 'ECTAROSHIP_VERSION', '0.1.1' );
 define( 'ECTAROSHIP_FILE', __FILE__ );
 define( 'ECTAROSHIP_MIN_WC', '8.0' );
 
@@ -32,6 +32,17 @@ add_action(
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'cart_checkout_blocks', __FILE__, true );
 		}
+	}
+);
+
+/**
+ * Activation only sets a one-shot flag. The hello to Ectaroship is sent on the next admin page load, after the
+ * user's Activate click (see Ectaroship_Settings::maybe_send_hello()).
+ */
+register_activation_hook(
+	__FILE__,
+	function () {
+		update_option( 'ectaroship_hello_pending', 1, false );
 	}
 );
 

@@ -3,7 +3,7 @@
 # This file is distributed under the same license as the plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ectaro for WooCommerce 0.1.0\n"
+"Project-Id-Version: Ectaro for WooCommerce 0.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaro/\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -123,3 +123,24 @@ msgstr "Dichtstbij"
 
 msgid "Enter your address to see the pickup points near you."
 msgstr "Vul je adres in om de afhaalpunten bij jou in de buurt te zien."
+
+msgid "You do not have permission to do this."
+msgstr "Je hebt hiervoor geen toestemming."
+
+msgid "Request sent. Reload this page in a few seconds."
+msgstr "Aanvraag verstuurd. Laad deze pagina over een paar seconden opnieuw."
+
+msgid "Connected to Ectaroship. Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr "Verbonden met Ectaroship. Tarieven verschijnen bij het afrekenen zodra 'Ectaroship-tarieven tonen' is ingeschakeld in je Ectaroship-paneel."
+
+msgid "Connect your store to Ectaroship"
+msgstr "Koppel je winkel aan Ectaroship"
+
+msgid "Try again"
+msgstr "Opnieuw proberen"
+
+msgid "Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below."
+msgstr "Is je winkel al gekoppeld in Ectaroship? Klik op Opnieuw proberen, of kopieer de verbindingssleutel uit het tabblad Checkout van je WooCommerce-integratie in het Ectaroship-paneel en plak hem hieronder."
+
+msgid "No Ectaroship account yet? Sign up first:"
+msgstr "Nog geen Ectaroship-account? Registreer je eerst:"
