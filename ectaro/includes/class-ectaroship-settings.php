@@ -186,7 +186,7 @@ class Ectaroship_Settings {
 					<p class="description"><?php esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' ); ?></p>
 					<p class="description">
 						<?php esc_html_e( 'No Ectaroship account yet? Sign up first:', 'ectaro' ); ?>
-						<a href="https://app.ectaroship.nl/register" target="_blank" rel="noopener">https://app.ectaroship.nl/register</a>
+						<a href="https://app.ectaroship.nl/create-account" target="_blank" rel="noopener">https://app.ectaroship.nl/create-account</a>
 					</p>
 				<?php endif; ?>
 			</td>
