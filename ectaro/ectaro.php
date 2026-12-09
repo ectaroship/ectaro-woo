@@ -144,8 +144,8 @@ function ectaroship_load() {
 		}
 	);
 
-	// WooCommerce caches package rates by a hash of the package. Put the context in the package so rates calculated on
-	// the cart page (no pickup points) are not reused at checkout (with pickup points).
+	// WooCommerce caches package rates by a hash of the package. Put the context and the on/off switch in the package so
+	// rates calculated on the cart page (no pickup points) are not reused at checkout, and switched-off rates disappear.
 	add_filter(
 		'woocommerce_cart_shipping_packages',
 		function ( $packages ) {
@@ -154,6 +154,9 @@ function ectaroship_load() {
 				// Only packages whose zone has an Ectaroship method: other methods keep their cached rates.
 				if ( ectaroship_package_has_method( $package ) ) {
 					$packages[ $i ]['ectaroship_context'] = $context;
+					// The switch is part of the hash too: turning rates off or on (here or from the panel) must not reuse
+					// rates WooCommerce already cached in the session for the same cart and address.
+					$packages[ $i ]['ectaroship_on'] = Ectaroship_Api::checkout_enabled() ? 1 : 0;
 				}
 			}
 			return $packages;
