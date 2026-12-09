@@ -92,7 +92,11 @@ Used to draw the map in the pickup point picker. The map is only loaded when the
 
 * What is sent: the customer's browser requests map images directly from the tile host, so the host receives the customer's IP address and the map area being viewed (tile coordinates).
 * The tile host is chosen by Ectaroship's server and is sent with the shipping rates, so Ectaroship can change it without a plugin update. The default is OpenStreetMap: https://tile.openstreetmap.org - Tile usage policy: https://operations.osmfoundation.org/policies/tiles/ - Privacy policy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
-* The map library Leaflet 1.9.4 (BSD 2-Clause) is bundled with the plugin and loaded from your own site.
+* The map library Leaflet 1.9.4 (BSD 2-Clause) is bundled with the plugin and loaded from your own site. `assets/vendor/leaflet/leaflet.js` is the official release build (only the trailing source-map comment removed); its human-readable source is at https://github.com/Leaflet/Leaflet/tree/v1.9.4 (see also https://leafletjs.com).
+
+== Source code ==
+
+The full, unminified source of this plugin is public at https://github.com/ectaroship/ectaro-woo . Everything in the plugin is human-readable except the bundled Leaflet library (see External services above for its source).
 
 == Changelog ==
 
