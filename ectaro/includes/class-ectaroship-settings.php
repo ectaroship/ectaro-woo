@@ -260,7 +260,7 @@ class Ectaroship_Settings {
 							id="<?php echo esc_attr( Ectaroship_Api::OPT_KEY ); ?>"
 							name="<?php echo esc_attr( Ectaroship_Api::OPT_KEY ); ?>"
 							value=""
-							placeholder="<?php echo esc_attr( $has_key ? substr( $key, 0, 4 ) . '••••' . substr( $key, -4 ) : __( '64 characters, 0-9 and a-f', 'ectaro' ) ); ?>">
+							placeholder="<?php echo esc_attr( $has_key ? '••••' . substr( $key, -4 ) : __( '64 characters, 0-9 and a-f', 'ectaro' ) ); ?>">
 						<p class="description"><?php esc_html_e( 'Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes. Leave the field empty to keep the current key.', 'ectaro' ); ?></p>
 					</details>
 				</div>
@@ -276,7 +276,8 @@ class Ectaroship_Settings {
 	}
 
 	/**
-	 * Validate the manual key: 64 hex replaces the stored key. Empty (the field is rendered empty) or anything else keeps the old value.
+	 * Validate the manual key: 64 hex replaces the stored key. Empty clears it over REST and keeps it in the admin form (the
+	 * field is rendered empty); anything else keeps the old value.
 	 *
 	 * @param mixed $value     New value.
 	 * @param array $option    Field definition.
@@ -289,7 +290,11 @@ class Ectaroship_Settings {
 		}
 		$value = is_string( $value ) ? trim( $value ) : '';
 		if ( '' === $value ) {
-			return (string) get_option( Ectaroship_Api::OPT_KEY, '' ); // The field is rendered empty: empty = keep the stored key.
+			// REST (Ectaroship's server, when the merchant deletes the connection) sends "" to clear the key.
+			if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+				return '';
+			}
+			return (string) get_option( Ectaroship_Api::OPT_KEY, '' ); // Admin form: the field is rendered empty, so empty = keep the stored key.
 		}
 		if ( ectaroship_is_valid_key( $value ) ) {
 			return strtolower( $value );
