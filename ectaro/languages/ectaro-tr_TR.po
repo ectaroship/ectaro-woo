@@ -179,3 +179,30 @@ msgstr "64 karakter, 0-9 ve a-f"
 
 msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
 msgstr "Normalde otomatik doldurulur. Buraya yalnız Ectaroship isterse anahtar yapıştırın, ardından Değişiklikleri kaydet'e tıklayın."
+
+msgid "Ectaroship rates are shown at checkout."
+msgstr "Ectaroship fiyatları ödeme sayfasında gösteriliyor."
+
+msgid "Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel."
+msgstr "Ectaroship fiyatları ödeme sayfasında gösterilmiyor. Burada veya Ectaroship panelinizde açın."
+
+msgid "Show Ectaroship rates at checkout"
+msgstr "Ectaroship fiyatlarını ödeme sayfasında göster"
+
+msgid "On"
+msgstr "Açık"
+
+msgid "Off"
+msgstr "Kapalı"
+
+msgid "Not synced yet — use the switch or your Ectaroship panel"
+msgstr "Henüz eşitlenmedi — anahtarı veya Ectaroship panelinizi kullanın"
+
+msgid "Ectaroship rates switched on"
+msgstr "Ectaroship fiyatları açıldı"
+
+msgid "Ectaroship rates switched off"
+msgstr "Ectaroship fiyatları kapatıldı"
+
+msgid "Could not reach Ectaroship, try again"
+msgstr "Ectaroship'e ulaşılamadı, tekrar deneyin"

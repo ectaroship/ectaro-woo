@@ -179,3 +179,30 @@ msgstr "64 tekens, 0-9 en a-f"
 
 msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
 msgstr "Wordt normaal automatisch ingevuld. Plak hier alleen een sleutel als Ectaroship daarom vraagt en klik daarna op Wijzigingen opslaan."
+
+msgid "Ectaroship rates are shown at checkout."
+msgstr "Ectaroship-tarieven worden getoond in de checkout."
+
+msgid "Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel."
+msgstr "Ectaroship-tarieven worden niet getoond in de checkout. Schakel ze hier of in je Ectaroship-paneel in."
+
+msgid "Show Ectaroship rates at checkout"
+msgstr "Ectaroship-tarieven tonen in de checkout"
+
+msgid "On"
+msgstr "Aan"
+
+msgid "Off"
+msgstr "Uit"
+
+msgid "Not synced yet — use the switch or your Ectaroship panel"
+msgstr "Nog niet gesynchroniseerd — gebruik de schakelaar of je Ectaroship-paneel"
+
+msgid "Ectaroship rates switched on"
+msgstr "Ectaroship-tarieven ingeschakeld"
+
+msgid "Ectaroship rates switched off"
+msgstr "Ectaroship-tarieven uitgeschakeld"
+
+msgid "Could not reach Ectaroship, try again"
+msgstr "Ectaroship is niet bereikbaar, probeer het opnieuw"

@@ -179,3 +179,30 @@ msgstr "64 caractères, 0-9 et a-f"
 
 msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
 msgstr "Normalement rempli automatiquement. Collez une clé ici uniquement si Ectaroship vous le demande, puis cliquez sur Enregistrer les modifications."
+
+msgid "Ectaroship rates are shown at checkout."
+msgstr "Les tarifs Ectaroship sont affichés lors du paiement."
+
+msgid "Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel."
+msgstr "Les tarifs Ectaroship ne sont pas affichés lors du paiement. Activez-les ici ou dans votre panneau Ectaroship."
+
+msgid "Show Ectaroship rates at checkout"
+msgstr "Afficher les tarifs Ectaroship lors du paiement"
+
+msgid "On"
+msgstr "Activé"
+
+msgid "Off"
+msgstr "Désactivé"
+
+msgid "Not synced yet — use the switch or your Ectaroship panel"
+msgstr "Pas encore synchronisé — utilisez le commutateur ou votre panneau Ectaroship"
+
+msgid "Ectaroship rates switched on"
+msgstr "Tarifs Ectaroship activés"
+
+msgid "Ectaroship rates switched off"
+msgstr "Tarifs Ectaroship désactivés"
+
+msgid "Could not reach Ectaroship, try again"
+msgstr "Impossible de joindre Ectaroship, réessayez"

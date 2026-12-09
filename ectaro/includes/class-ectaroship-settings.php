@@ -20,6 +20,7 @@ class Ectaroship_Settings {
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'maybe_send_hello' ) );
 		add_action( 'admin_post_ectaroship_hello', array( __CLASS__, 'handle_try_again' ) );
+		add_action( 'admin_post_ectaroship_checkout_toggle', array( __CLASS__, 'handle_checkout_toggle' ) );
 		add_filter( 'woocommerce_get_sections_shipping', array( __CLASS__, 'add_section' ) );
 		add_filter( 'woocommerce_get_settings_shipping', array( __CLASS__, 'get_settings' ), 10, 2 );
 		add_action( 'woocommerce_admin_field_ectaroship_logo', array( __CLASS__, 'render_logo' ) );
@@ -56,6 +57,26 @@ class Ectaroship_Settings {
 		check_admin_referer( 'ectaroship_hello' );
 		Ectaroship_Api::send_hello( true );
 		wp_safe_redirect( add_query_arg( 'ectaroship_hello', '1', self::settings_url() ) );
+		exit;
+	}
+
+	/**
+	 * The checkout switch: nonce and capability checked, asks Ectaroship, stores the confirmed value, goes back.
+	 */
+	public static function handle_checkout_toggle() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'ectaro' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'ectaroship_checkout_toggle' );
+		$want   = isset( $_GET['enabled'] ) && 'yes' === sanitize_key( wp_unslash( $_GET['enabled'] ) );
+		$result = Ectaroship_Api::set_checkout_enabled( $want );
+		if ( null === $result ) {
+			$flag = 'fail';
+		} else {
+			update_option( Ectaroship_Api::OPT_CHECKOUT, $result ? 'yes' : 'no', false );
+			$flag = $result ? 'on' : 'off';
+		}
+		wp_safe_redirect( add_query_arg( 'ectaroship_toggle', $flag, self::settings_url() ) );
 		exit;
 	}
 
@@ -149,12 +170,23 @@ class Ectaroship_Settings {
 		$has_key = '' !== $key;
 		$last    = get_option( Ectaroship_Api::OPT_LAST_CALL );
 		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() ) . '&from=plugin';
+		$checkout = get_option( Ectaroship_Api::OPT_CHECKOUT, '' );
+		$is_on    = 'yes' === $checkout;
+		$toggle   = wp_nonce_url( add_query_arg( array( 'action' => 'ectaroship_checkout_toggle', 'enabled' => $is_on ? 'no' : 'yes' ), admin_url( 'admin-post.php' ) ), 'ectaroship_checkout_toggle' );
+		$notice   = isset( $_GET['ectaroship_toggle'] ) ? sanitize_key( wp_unslash( $_GET['ectaroship_toggle'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only selects a fixed notice.
 		$retry   = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
 		?>
 		<tr valign="top">
 			<td class="forminp" colspan="2" style="padding-left:0;">
 				<?php if ( isset( $_GET['ectaroship_hello'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches a fixed notice on. ?>
 					<div class="notice notice-info inline"><p><?php esc_html_e( 'Request sent. Reload this page in a few seconds.', 'ectaro' ); ?></p></div>
+				<?php endif; ?>
+				<?php if ( 'on' === $notice ) : ?>
+					<div class="notice notice-success inline"><p><?php esc_html_e( 'Ectaroship rates switched on', 'ectaro' ); ?></p></div>
+				<?php elseif ( 'off' === $notice ) : ?>
+					<div class="notice notice-success inline"><p><?php esc_html_e( 'Ectaroship rates switched off', 'ectaro' ); ?></p></div>
+				<?php elseif ( 'fail' === $notice ) : ?>
+					<div class="notice notice-error inline"><p><?php esc_html_e( 'Could not reach Ectaroship, try again', 'ectaro' ); ?></p></div>
 				<?php endif; ?>
 				<div class="ectaroship-card <?php echo $has_key ? 'is-connected' : 'is-missing'; ?>">
 					<div class="ectaroship-card__head">
@@ -166,7 +198,11 @@ class Ectaroship_Settings {
 							<p class="ectaroship-card__text">
 								<?php
 								if ( $has_key ) {
-									esc_html_e( "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel.", 'ectaro' );
+									if ( $is_on ) {
+										esc_html_e( 'Ectaroship rates are shown at checkout.', 'ectaro' );
+									} else {
+										esc_html_e( 'Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel.', 'ectaro' );
+									}
 								} else {
 									esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' );
 								}
@@ -174,6 +210,19 @@ class Ectaroship_Settings {
 							</p>
 						</div>
 					</div>
+
+					<?php if ( $has_key ) : ?>
+						<div class="ectaroship-card__switch">
+							<a class="ectaroship-switch <?php echo $is_on ? 'is-on' : ''; ?>" href="<?php echo esc_url( $toggle ); ?>" role="switch" aria-checked="<?php echo $is_on ? 'true' : 'false'; ?>">
+								<span class="ectaroship-switch__track" aria-hidden="true"><span class="ectaroship-switch__knob"></span></span>
+								<span class="ectaroship-switch__label"><?php esc_html_e( 'Show Ectaroship rates at checkout', 'ectaro' ); ?></span>
+								<span class="ectaroship-switch__state"><?php echo $is_on ? esc_html__( 'On', 'ectaro' ) : esc_html__( 'Off', 'ectaro' ); ?></span>
+							</a>
+							<?php if ( '' === $checkout ) : ?>
+								<span class="ectaroship-switch__hint"><?php esc_html_e( 'Not synced yet — use the switch or your Ectaroship panel', 'ectaro' ); ?></span>
+							<?php endif; ?>
+						</div>
+					<?php endif; ?>
 
 					<div class="ectaroship-card__actions">
 						<?php if ( $has_key ) : ?>

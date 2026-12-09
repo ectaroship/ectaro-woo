@@ -20,7 +20,20 @@ add_filter('woocommerce_settings-ectaroship', function ($settings) {
         'type'        => 'password',
         'default'     => '',
     ];
+    $settings[] = [
+        'id'          => 'ectaroship_checkout_enabled', // id = option_key, same trap as above
+        'option_key'  => 'ectaroship_checkout_enabled',
+        'label'       => 'Show Ectaroship rates at checkout',
+        'description' => '',
+        'type'        => 'select',
+        'options'     => ['yes' => 'yes', 'no' => 'no'],
+        'default'     => '',
+    ];
     return $settings;
+});
+
+add_filter('woocommerce_admin_settings_sanitize_option_ectaroship_checkout_enabled', function ($value) {
+    return ectaroship_clean_yes_no($value);
 });
 
 /**

@@ -13,6 +13,7 @@ delete_option( 'ectaroship_connection_key' );
 delete_option( 'ectaroship_map' );
 delete_option( 'ectaroship_last_call' );
 delete_option( 'ectaroship_hello_pending' );
+delete_option( 'ectaroship_checkout_enabled' );
 delete_option( 'woocommerce_ectaroship_settings' );
 $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( 'woocommerce_ectaroship_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 

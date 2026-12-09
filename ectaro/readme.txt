@@ -74,6 +74,14 @@ Used to let Ectaroship know the plugin is installed on your store, so a store th
 * When: once, right after you click Activate for the plugin (only if no connection key is stored yet), and each time you click the **Try again** button on the plugin's settings page. Never on page load, on a schedule or in the background.
 * Address: https://api.ectaro.com/platform/v1/callback/woocommerce_plugin_hello (same service, terms and privacy policy as above).
 
+= Ectaroship API: checkout switch =
+
+Used to switch "Show Ectaroship rates at checkout" on or off from the plugin's settings page, in addition to the Ectaroship panel.
+
+* What is sent: your connection key, the store URL and the wanted value (on or off).
+* When: only when you click the switch on the plugin's settings page. Never on page load, on a schedule or in the background.
+* Address: https://api.ectaro.com/platform/v1/callback/woocommerce_checkout_toggle (same service, terms and privacy policy as above).
+
 The **Connect your store to Ectaroship** button only opens an Ectaroship address in your browser (with your store URL) to start WooCommerce's standard API access request. Nothing is shared with Ectaroship until you approve that request in WordPress.
 
 The address defaults to https://api.ectaro.com and can be overridden by the store owner with the `ECTAROSHIP_API_BASE` constant.

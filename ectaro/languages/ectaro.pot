@@ -236,3 +236,30 @@ msgstr ""
 
 msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
 msgstr ""
+
+msgid "Ectaroship rates are shown at checkout."
+msgstr ""
+
+msgid "Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel."
+msgstr ""
+
+msgid "Show Ectaroship rates at checkout"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Not synced yet — use the switch or your Ectaroship panel"
+msgstr ""
+
+msgid "Ectaroship rates switched on"
+msgstr ""
+
+msgid "Ectaroship rates switched off"
+msgstr ""
+
+msgid "Could not reach Ectaroship, try again"
+msgstr ""

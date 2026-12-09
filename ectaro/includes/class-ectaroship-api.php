@@ -18,6 +18,7 @@ class Ectaroship_Api {
 	const T_DOWN        = 'ectaroship_api_down';
 	const T_FAILS       = 'ectaroship_api_fails';
 	const OPT_HELLO     = 'ectaroship_hello_pending';
+	const OPT_CHECKOUT  = 'ectaroship_checkout_enabled';
 	const TIMEOUT       = 5;
 	const TTL_CAP       = 600;
 
@@ -70,6 +71,45 @@ class Ectaroship_Api {
 			return false;
 		}
 		return ! $blocking || 202 === (int) wp_remote_retrieve_response_code( $response );
+	}
+
+	/**
+	 * Switch "show Ectaroship rates at checkout" in Ectaroship. Only ever called after a user click on the switch.
+	 * Sends the connection key, the store URL and the wanted value.
+	 *
+	 * @param bool $enabled Wanted state.
+	 * @return bool|null The state Ectaroship confirmed, or null on any failure.
+	 */
+	public static function set_checkout_enabled( $enabled ) {
+		$key = self::connection_key();
+		if ( '' === $key ) {
+			return null;
+		}
+		$response = wp_remote_post(
+			self::api_base() . '/platform/v1/callback/woocommerce_checkout_toggle',
+			array(
+				'timeout' => 10,
+				'headers' => array(
+					'Content-Type'        => 'application/json',
+					'X-Ectaroship-Plugin' => ECTAROSHIP_VERSION,
+				),
+				'body'    => wp_json_encode(
+					array(
+						'key'     => $key,
+						'shop'    => home_url(),
+						'enabled' => (bool) $enabled,
+					)
+				),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return null;
+		}
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( ! is_array( $data ) || ! isset( $data['enabled'] ) || ! is_bool( $data['enabled'] ) ) {
+			return null;
+		}
+		return $data['enabled'];
 	}
 
 	/**

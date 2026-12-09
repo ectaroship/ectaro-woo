@@ -131,5 +131,12 @@ check( 'hello not pending', ectaroship_hello_due( false, false, true ), false );
 check( 'hello no capability', ectaroship_hello_due( 1, false, false ), false );
 check( 'hello key present', ectaroship_hello_due( 1, true, true ), false );
 
+// Checkout switch sanitiser.
+check( 'yes_no yes', ectaroship_clean_yes_no( 'yes' ), 'yes' );
+check( 'yes_no no', ectaroship_clean_yes_no( 'no' ), 'no' );
+check( 'yes_no true', ectaroship_clean_yes_no( true ), 'yes' );
+check( 'yes_no junk', ectaroship_clean_yes_no( 'maybe' ), 'no' );
+check( 'yes_no empty', ectaroship_clean_yes_no( '' ), 'no' );
+
 echo "$n checks, $fail failed\n";
 exit( $fail ? 1 : 0 );

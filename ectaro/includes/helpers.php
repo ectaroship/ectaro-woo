@@ -307,3 +307,13 @@ function ectaroship_clean_title( $title ) {
 function ectaroship_hello_due( $pending, $has_key, $can ) {
 	return ! empty( $pending ) && $can && ! $has_key;
 }
+
+/**
+ * Normalise the checkout switch value to "yes" or "no" (anything unknown is "no").
+ *
+ * @param mixed $value Raw value.
+ * @return string
+ */
+function ectaroship_clean_yes_no( $value ) {
+	return ( 'yes' === $value || true === $value || 1 === $value || '1' === $value ) ? 'yes' : 'no';
+}
