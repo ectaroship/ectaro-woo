@@ -144,3 +144,38 @@ msgstr "Mağazanız Ectaroship'te zaten bağlı mı? Tekrar dene'ye tıklayın v
 
 msgid "No Ectaroship account yet? Sign up first:"
 msgstr "Henüz Ectaroship hesabınız yok mu? Önce kaydolun:"
+
+msgid "Connected to Ectaroship"
+msgstr "Ectaroship'e bağlı"
+
+msgid "Not connected yet"
+msgstr "Henüz bağlı değil"
+
+msgid "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr "Ectaroship panelinizde 'Show Ectaroship rates' açıkken fiyatlar ödeme sayfasında görünür."
+
+msgid "Open Ectaroship panel"
+msgstr "Ectaroship panelini aç"
+
+#, php-format
+msgid "Last request to Ectaroship: OK (%s)"
+msgstr "Ectaroship'e son istek: OK (%s)"
+
+#, php-format
+msgid "Last request to Ectaroship failed (%1$s): %2$s"
+msgstr "Ectaroship'e son istek başarısız (%1$s): %2$s"
+
+msgid "No checkout has asked for rates yet."
+msgstr "Ödeme sayfası henüz fiyat sormadı."
+
+msgid "Change connection key"
+msgstr "Bağlantı anahtarını değiştir"
+
+msgid "I have a connection key"
+msgstr "Bağlantı anahtarım var"
+
+msgid "64 characters, 0-9 and a-f"
+msgstr "64 karakter, 0-9 ve a-f"
+
+msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
+msgstr "Normalde otomatik doldurulur. Buraya yalnız Ectaroship isterse anahtar yapıştırın, ardından Değişiklikleri kaydet'e tıklayın."

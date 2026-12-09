@@ -201,3 +201,38 @@ msgstr ""
 
 msgid "No Ectaroship account yet? Sign up first:"
 msgstr ""
+
+msgid "Connected to Ectaroship"
+msgstr ""
+
+msgid "Not connected yet"
+msgstr ""
+
+msgid "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr ""
+
+msgid "Open Ectaroship panel"
+msgstr ""
+
+#, php-format
+msgid "Last request to Ectaroship: OK (%s)"
+msgstr ""
+
+#, php-format
+msgid "Last request to Ectaroship failed (%1$s): %2$s"
+msgstr ""
+
+msgid "No checkout has asked for rates yet."
+msgstr ""
+
+msgid "Change connection key"
+msgstr ""
+
+msgid "I have a connection key"
+msgstr ""
+
+msgid "64 characters, 0-9 and a-f"
+msgstr ""
+
+msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
+msgstr ""

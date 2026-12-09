@@ -144,3 +144,38 @@ msgstr "Ist dein Shop bereits in Ectaroship verbunden? Klicke auf Erneut versuch
 
 msgid "No Ectaroship account yet? Sign up first:"
 msgstr "Noch kein Ectaroship-Konto? Registriere dich zuerst:"
+
+msgid "Connected to Ectaroship"
+msgstr "Mit Ectaroship verbunden"
+
+msgid "Not connected yet"
+msgstr "Noch nicht verbunden"
+
+msgid "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr "Die Tarife erscheinen im Checkout, sobald 'Show Ectaroship rates' in Ihrem Ectaroship-Panel aktiviert ist."
+
+msgid "Open Ectaroship panel"
+msgstr "Ectaroship-Panel öffnen"
+
+#, php-format
+msgid "Last request to Ectaroship: OK (%s)"
+msgstr "Letzte Anfrage an Ectaroship: OK (%s)"
+
+#, php-format
+msgid "Last request to Ectaroship failed (%1$s): %2$s"
+msgstr "Letzte Anfrage an Ectaroship fehlgeschlagen (%1$s): %2$s"
+
+msgid "No checkout has asked for rates yet."
+msgstr "Im Checkout wurden noch keine Tarife abgefragt."
+
+msgid "Change connection key"
+msgstr "Verbindungsschlüssel ändern"
+
+msgid "I have a connection key"
+msgstr "Ich habe einen Verbindungsschlüssel"
+
+msgid "64 characters, 0-9 and a-f"
+msgstr "64 Zeichen, 0-9 und a-f"
+
+msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
+msgstr "Wird normalerweise automatisch ausgefüllt. Fügen Sie hier nur einen Schlüssel ein, wenn Ectaroship Sie darum bittet, und klicken Sie dann auf Änderungen speichern."

@@ -24,7 +24,8 @@ class Ectaroship_Settings {
 		add_filter( 'woocommerce_get_settings_shipping', array( __CLASS__, 'get_settings' ), 10, 2 );
 		add_action( 'woocommerce_admin_field_ectaroship_logo', array( __CLASS__, 'render_logo' ) );
 		add_action( 'woocommerce_admin_field_ectaroship_status', array( __CLASS__, 'render_status' ) );
-		add_action( 'woocommerce_admin_field_ectaroship_api_base', array( __CLASS__, 'render_api_base' ) );
+		add_action( 'woocommerce_admin_field_ectaroship_key', '__return_null' ); // Rendered inside the status card.
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'woocommerce_admin_settings_sanitize_option_' . Ectaroship_Api::OPT_KEY, array( __CLASS__, 'sanitize_key' ), 10, 3 );
 		add_action( 'update_option_' . Ectaroship_Api::OPT_KEY, array( 'Ectaroship_Api', 'reset_state' ) );
 		add_action( 'add_option_' . Ectaroship_Api::OPT_KEY, array( 'Ectaroship_Api', 'reset_state' ) );
@@ -105,17 +106,8 @@ class Ectaroship_Settings {
 				'id'   => 'ectaroship_status',
 			),
 			array(
-				'title'    => __( 'Connection key', 'ectaro' ),
-				'desc'     => __( 'Normally filled in automatically when you connect. Paste it here only if you were asked to (64 characters, 0-9 and a-f).', 'ectaro' ),
-				'desc_tip' => true,
-				'id'       => Ectaroship_Api::OPT_KEY,
-				'type'     => 'password',
-				'default'  => '',
-				'css'      => 'min-width:420px;',
-			),
-			array(
-				'type' => 'ectaroship_api_base',
-				'id'   => 'ectaroship_api_base',
+				'id'   => Ectaroship_Api::OPT_KEY,
+				'type' => 'ectaroship_key',
 			),
 			array(
 				'type' => 'sectionend',
@@ -136,78 +128,99 @@ class Ectaroship_Settings {
 	}
 
 	/**
-	 * Status row, Connect / Try again buttons.
+	 * Admin CSS, only on our settings section.
+	 *
+	 * @param string $hook Current admin page.
+	 */
+	public static function enqueue( $hook ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only decides whether to load a stylesheet.
+		if ( 'woocommerce_page_wc-settings' !== $hook || ! isset( $_GET['section'] ) || self::SECTION !== sanitize_key( wp_unslash( $_GET['section'] ) ) ) {
+			return;
+		}
+		wp_enqueue_style( 'ectaroship-admin', plugins_url( 'assets/admin.css', ECTAROSHIP_FILE ), array(), ectaroship_asset_ver( 'admin.css' ) );
+	}
+
+	/**
+	 * Status card: connected (green) or not connected (amber) with Connect / Try again, the last request and the
+	 * connection key behind a "Change" / "I have a key" toggle (a native details element, no script).
 	 */
 	public static function render_status() {
-		$has_key = '' !== Ectaroship_Api::connection_key();
+		$key     = Ectaroship_Api::connection_key();
+		$has_key = '' !== $key;
 		$last    = get_option( Ectaroship_Api::OPT_LAST_CALL );
 		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() ) . '&from=plugin';
 		$retry   = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
 		?>
 		<tr valign="top">
-			<th scope="row" class="titledesc"><?php esc_html_e( 'Connection', 'ectaro' ); ?></th>
-			<td class="forminp">
+			<td class="forminp" colspan="2" style="padding-left:0;">
 				<?php if ( isset( $_GET['ectaroship_hello'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only switches a fixed notice on. ?>
 					<div class="notice notice-info inline"><p><?php esc_html_e( 'Request sent. Reload this page in a few seconds.', 'ectaro' ); ?></p></div>
 				<?php endif; ?>
-				<p>
-					<strong><?php esc_html_e( 'Connection key:', 'ectaro' ); ?></strong>
-					<?php echo $has_key ? esc_html__( 'present', 'ectaro' ) : esc_html__( 'missing', 'ectaro' ); ?>
-				</p>
-				<?php if ( $has_key ) : ?>
-					<p><?php esc_html_e( "Connected to Ectaroship. Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel.", 'ectaro' ); ?></p>
-				<?php endif; ?>
-				<p>
-					<strong><?php esc_html_e( 'Last request to Ectaroship:', 'ectaro' ); ?></strong>
-					<?php
-					if ( is_array( $last ) && ! empty( $last['time'] ) ) {
-						$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] );
-						if ( ! empty( $last['ok'] ) ) {
-							/* translators: %s: date and time */
-							echo esc_html( sprintf( __( 'OK (%s)', 'ectaro' ), $when ) );
-						} else {
-							/* translators: 1: date and time, 2: reason */
-							echo esc_html( sprintf( __( 'failed (%1$s): %2$s', 'ectaro' ), $when, isset( $last['msg'] ) ? $last['msg'] : '' ) );
+				<div class="ectaroship-card <?php echo $has_key ? 'is-connected' : 'is-missing'; ?>">
+					<div class="ectaroship-card__head">
+						<span class="ectaroship-card__icon dashicons <?php echo $has_key ? 'dashicons-yes-alt' : 'dashicons-warning'; ?>" aria-hidden="true"></span>
+						<div>
+							<h3 class="ectaroship-card__title">
+								<?php echo $has_key ? esc_html__( 'Connected to Ectaroship', 'ectaro' ) : esc_html__( 'Not connected yet', 'ectaro' ); ?>
+							</h3>
+							<p class="ectaroship-card__text">
+								<?php
+								if ( $has_key ) {
+									esc_html_e( "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel.", 'ectaro' );
+								} else {
+									esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' );
+								}
+								?>
+							</p>
+						</div>
+					</div>
+
+					<div class="ectaroship-card__actions">
+						<?php if ( $has_key ) : ?>
+							<a class="button" href="https://app.ectaroship.nl" target="_blank" rel="noopener"><?php esc_html_e( 'Open Ectaroship panel', 'ectaro' ); ?></a>
+						<?php else : ?>
+							<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Connect your store to Ectaroship', 'ectaro' ); ?></a>
+							<a class="button" href="<?php echo esc_url( $retry ); ?>"><?php esc_html_e( 'Try again', 'ectaro' ); ?></a>
+						<?php endif; ?>
+					</div>
+
+					<p class="ectaroship-card__meta">
+						<?php
+						if ( is_array( $last ) && ! empty( $last['time'] ) ) {
+							$when = wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $last['time'] );
+							if ( ! empty( $last['ok'] ) ) {
+								echo '<span class="ectaroship-dot is-ok" aria-hidden="true"></span>';
+								/* translators: %s: date and time */
+								echo esc_html( sprintf( __( 'Last request to Ectaroship: OK (%s)', 'ectaro' ), $when ) );
+							} else {
+								echo '<span class="ectaroship-dot is-fail" aria-hidden="true"></span>';
+								/* translators: 1: date and time, 2: reason */
+								echo esc_html( sprintf( __( 'Last request to Ectaroship failed (%1$s): %2$s', 'ectaro' ), $when, isset( $last['msg'] ) ? $last['msg'] : '' ) );
+							}
+						} elseif ( $has_key ) {
+							echo '<span class="ectaroship-dot" aria-hidden="true"></span>';
+							esc_html_e( 'No checkout has asked for rates yet.', 'ectaro' );
 						}
-					} else {
-						esc_html_e( 'no request yet', 'ectaro' );
-					}
-					?>
-				</p>
-				<?php if ( ! $has_key ) : ?>
-					<p>
-						<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>" target="_blank" rel="noopener">
-							<?php esc_html_e( 'Connect your store to Ectaroship', 'ectaro' ); ?>
-						</a>
-						<a class="button" href="<?php echo esc_url( $retry ); ?>">
-							<?php esc_html_e( 'Try again', 'ectaro' ); ?>
-						</a>
+						?>
 					</p>
-					<p class="description"><?php esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' ); ?></p>
+
+					<details class="ectaroship-card__key" <?php echo $has_key ? '' : 'open'; ?>>
+						<summary><?php echo $has_key ? esc_html__( 'Change connection key', 'ectaro' ) : esc_html__( 'I have a connection key', 'ectaro' ); ?></summary>
+						<label for="<?php echo esc_attr( Ectaroship_Api::OPT_KEY ); ?>" class="screen-reader-text"><?php esc_html_e( 'Connection key', 'ectaro' ); ?></label>
+						<input type="password" autocomplete="off" spellcheck="false" class="regular-text code"
+							id="<?php echo esc_attr( Ectaroship_Api::OPT_KEY ); ?>"
+							name="<?php echo esc_attr( Ectaroship_Api::OPT_KEY ); ?>"
+							value="<?php echo esc_attr( $key ); ?>"
+							placeholder="<?php esc_attr_e( '64 characters, 0-9 and a-f', 'ectaro' ); ?>">
+						<p class="description"><?php esc_html_e( 'Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes.', 'ectaro' ); ?></p>
+					</details>
+				</div>
+				<?php if ( ! $has_key ) : ?>
 					<p class="description">
 						<?php esc_html_e( 'No Ectaroship account yet? Sign up first:', 'ectaro' ); ?>
 						<a href="https://app.ectaroship.nl/create-account" target="_blank" rel="noopener">https://app.ectaroship.nl/create-account</a>
 					</p>
 				<?php endif; ?>
-			</td>
-		</tr>
-		<?php
-	}
-
-	/**
-	 * Read-only API base row, only when ECTAROSHIP_API_BASE overrides the default.
-	 */
-	public static function render_api_base() {
-		// Shown only on a developer/test install that overrides the address in wp-config.php; merchants never see it.
-		if ( 'https://api.ectaro.com' === Ectaroship_Api::api_base() ) {
-			return;
-		}
-		?>
-		<tr valign="top">
-			<th scope="row" class="titledesc"><?php esc_html_e( 'API base', 'ectaro' ); ?></th>
-			<td class="forminp">
-				<code><?php echo esc_html( Ectaroship_Api::api_base() ); ?></code>
-				<p class="description"><?php esc_html_e( 'Read only. Developers can override it with the constant ECTAROSHIP_API_BASE in wp-config.php.', 'ectaro' ); ?></p>
 			</td>
 		</tr>
 		<?php
@@ -222,6 +235,9 @@ class Ectaroship_Settings {
 	 * @return string
 	 */
 	public static function sanitize_key( $value, $option = array(), $raw_value = '' ) {
+		if ( null === $raw_value ) {
+			return (string) get_option( Ectaroship_Api::OPT_KEY, '' ); // Not in the form: keep it.
+		}
 		$value = is_string( $value ) ? trim( $value ) : '';
 		if ( '' === $value ) {
 			return '';

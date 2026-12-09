@@ -1,0 +1,38 @@
+/* Ectaroship settings section (WooCommerce > Settings > Shipping > Ectaroship). */
+.ectaroship-card {
+	max-width: 720px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #dba617;
+	border-radius: 6px;
+	padding: 20px 24px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
+}
+.ectaroship-card.is-connected { border-left-color: #00a32a; }
+
+.ectaroship-card__head { display: flex; gap: 14px; align-items: flex-start; }
+.ectaroship-card__icon { width: 32px; height: 32px; font-size: 32px; flex: none; color: #dba617; }
+.is-connected .ectaroship-card__icon { color: #00a32a; }
+.ectaroship-card__title { margin: 2px 0 4px; font-size: 16px; line-height: 1.4; }
+.ectaroship-card__text { margin: 0; color: #50575e; max-width: 600px; }
+
+.ectaroship-card__actions { margin: 16px 0 0 46px; display: flex; gap: 8px; flex-wrap: wrap; }
+.ectaroship-card__actions:empty { display: none; }
+
+.ectaroship-card__meta { margin: 14px 0 0 46px; color: #646970; font-size: 12px; }
+.ectaroship-card__meta:empty { display: none; }
+.ectaroship-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c3c4c7; margin-right: 6px; vertical-align: 1px; }
+.ectaroship-dot.is-ok { background: #00a32a; }
+.ectaroship-dot.is-fail { background: #d63638; }
+
+.ectaroship-card__key { margin: 16px 0 0 46px; padding-top: 14px; border-top: 1px solid #f0f0f1; }
+.ectaroship-card__key summary { cursor: pointer; color: #2271b1; font-size: 13px; }
+.ectaroship-card__key summary:hover { color: #135e96; }
+.ectaroship-card__key input { display: block; margin-top: 10px; width: 100%; max-width: 520px; }
+
+@media (max-width: 782px) {
+	.ectaroship-card { padding: 16px; }
+	.ectaroship-card__actions,
+	.ectaroship-card__meta,
+	.ectaroship-card__key { margin-left: 0; }
+}

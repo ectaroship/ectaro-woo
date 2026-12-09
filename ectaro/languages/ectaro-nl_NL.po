@@ -144,3 +144,38 @@ msgstr "Is je winkel al gekoppeld in Ectaroship? Klik op Opnieuw proberen, of ko
 
 msgid "No Ectaroship account yet? Sign up first:"
 msgstr "Nog geen Ectaroship-account? Registreer je eerst:"
+
+msgid "Connected to Ectaroship"
+msgstr "Verbonden met Ectaroship"
+
+msgid "Not connected yet"
+msgstr "Nog niet verbonden"
+
+msgid "Rates show at checkout when 'Show Ectaroship rates' is switched on in your Ectaroship panel."
+msgstr "De tarieven verschijnen in de checkout zodra 'Show Ectaroship rates' in je Ectaroship-paneel aanstaat."
+
+msgid "Open Ectaroship panel"
+msgstr "Ectaroship-paneel openen"
+
+#, php-format
+msgid "Last request to Ectaroship: OK (%s)"
+msgstr "Laatste verzoek aan Ectaroship: OK (%s)"
+
+#, php-format
+msgid "Last request to Ectaroship failed (%1$s): %2$s"
+msgstr "Laatste verzoek aan Ectaroship mislukt (%1$s): %2$s"
+
+msgid "No checkout has asked for rates yet."
+msgstr "Er zijn nog geen tarieven opgevraagd in de checkout."
+
+msgid "Change connection key"
+msgstr "Verbindingssleutel wijzigen"
+
+msgid "I have a connection key"
+msgstr "Ik heb een verbindingssleutel"
+
+msgid "64 characters, 0-9 and a-f"
+msgstr "64 tekens, 0-9 en a-f"
+
+msgid "Normally filled in automatically. Paste a key here only if Ectaroship asked you to, then click Save changes."
+msgstr "Wordt normaal automatisch ingevuld. Plak hier alleen een sleutel als Ectaroship daarom vraagt en klik daarna op Wijzigingen opslaan."
