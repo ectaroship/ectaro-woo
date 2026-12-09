@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,12 @@ The full, unminified source of this plugin is public at https://github.com/ectar
 
 == Changelog ==
 
+= 0.1.2 =
+* Connecting from Ectaroship now asks you to confirm the shop and account before keys are created.
+* Settings: the connection key is always shown masked; saving an empty key over the REST API clears it.
+* Checkout: rates and pickup points follow the on/off switch immediately; the checkout sends its context in a header instead of relying on the Referer.
+* Translations and Plugin Check fixes.
+
 = 0.1.1 =
 * The plugin tells Ectaroship it was installed (once after Activate, and on the Try again button), so stores already connected in Ectaroship get their connection key automatically.
 * Settings page: clear connected / not connected state, Try again button, sign-up link.
@@ -108,6 +114,9 @@ The full, unminified source of this plugin is public at https://github.com/ectar
 * First release: live rates, pickup point picker (list and map) for the block and classic checkout, connection settings.
 
 == Upgrade Notice ==
+
+= 0.1.2 =
+Safer connection flow and settings fixes.
 
 = 0.1.1 =
 Automatic connection for stores already connected in Ectaroship.

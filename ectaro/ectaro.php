@@ -3,7 +3,7 @@
  * Plugin Name:       Ectaro
  * Plugin URI:        https://github.com/ectaroship/ectaro-woo
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECTAROSHIP_VERSION', '0.1.1' );
+define( 'ECTAROSHIP_VERSION', '0.1.2' );
 define( 'ECTAROSHIP_FILE', __FILE__ );
 define( 'ECTAROSHIP_MIN_WC', '8.0' );
 

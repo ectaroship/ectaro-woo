@@ -187,7 +187,7 @@ add_action(
 add_action(
 	'woocommerce_after_shipping_rate',
 	function ( $rate ) {
-		if ( ! is_checkout() || ectaroship_is_block_checkout() || 'ectaroship' !== $rate->get_method_id() ) {
+		if ( 'ectaroship' !== $rate->get_method_id() || ! is_checkout() || ectaroship_is_block_checkout() ) {
 			return;
 		}
 		$chosen = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods' ) : array();
