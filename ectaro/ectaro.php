@@ -1,11 +1,12 @@
 <?php
 /**
  * Plugin Name:       Ectaro
- * Plugin URI:        https://ectaroship.nl
+ * Plugin URI:        https://github.com/ectaroship/ectaro-woo
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
  * Version:           0.1.1
  * Requires at least: 6.2
  * Requires PHP:      7.4
+ * Requires Plugins:  woocommerce
  * Author:            Ectaro
  * Author URI:        https://ectaroship.nl
  * License:           GPL-2.0-or-later
@@ -46,10 +47,22 @@ register_activation_hook(
 	}
 );
 
+/**
+ * Translations: WordPress loads the ones from translate.wordpress.org itself (language packs in wp-content/languages/
+ * plugins/). Only when no language pack exists for the current locale, load the .mo bundled in languages/, so the
+ * bundled NL/DE/FR/TR keep working. (load_plugin_textdomain() is discouraged for wordpress.org-hosted plugins.)
+ */
 add_action(
 	'init',
 	function () {
-		load_plugin_textdomain( 'ectaro', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+		$locale = determine_locale();
+		if ( file_exists( WP_LANG_DIR . '/plugins/ectaro-' . $locale . '.mo' ) ) {
+			return;
+		}
+		$mofile = plugin_dir_path( __FILE__ ) . 'languages/ectaro-' . $locale . '.mo';
+		if ( file_exists( $mofile ) ) {
+			load_textdomain( 'ectaro', $mofile, $locale );
+		}
 	}
 );
 
@@ -72,6 +85,25 @@ function ectaroship_wc_notice() {
 	/* translators: %s: minimum WooCommerce version */
 	$text = sprintf( __( 'Ectaro for WooCommerce needs WooCommerce %s or newer and is inactive until then.', 'ectaro' ), ECTAROSHIP_MIN_WC );
 	echo '<div class="notice notice-error"><p>' . esc_html( $text ) . '</p></div>';
+}
+
+/**
+ * Does the shipping zone matching this package have an enabled Ectaroship method?
+ *
+ * @param array $package Shipping package.
+ * @return bool
+ */
+function ectaroship_package_has_method( $package ) {
+	if ( ! class_exists( 'WC_Shipping_Zones' ) ) {
+		return false;
+	}
+	$zone = WC_Shipping_Zones::get_zone_matching_package( $package );
+	foreach ( $zone->get_shipping_methods( true ) as $method ) {
+		if ( 'ectaroship' === $method->id ) {
+			return true;
+		}
+	}
+	return false;
 }
 
 /**
@@ -119,7 +151,10 @@ function ectaroship_load() {
 		function ( $packages ) {
 			$context = Ectaroship_Api::context();
 			foreach ( $packages as $i => $package ) {
-				$packages[ $i ]['ectaroship_context'] = $context;
+				// Only packages whose zone has an Ectaroship method: other methods keep their cached rates.
+				if ( ectaroship_package_has_method( $package ) ) {
+					$packages[ $i ]['ectaroship_context'] = $context;
+				}
 			}
 			return $packages;
 		}

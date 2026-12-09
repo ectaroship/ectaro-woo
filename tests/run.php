@@ -138,5 +138,18 @@ check( 'yes_no true', ectaroship_clean_yes_no( true ), 'yes' );
 check( 'yes_no junk', ectaroship_clean_yes_no( 'maybe' ), 'no' );
 check( 'yes_no empty', ectaroship_clean_yes_no( '' ), 'no' );
 
+// REST mask decision: group id of the matched route, case-insensitive (WordPress matches routes case-insensitively).
+check( 'rest group lower', ectaroship_is_settings_group_request( '/wc/v3/settings/ectaroship/ectaroship_connection_key', 'ectaroship' ), true );
+check( 'rest route upper-case', ectaroship_is_settings_group_request( '/WC/v3/settings/ECTAROSHIP/ectaroship_connection_key', 'ECTAROSHIP' ), true );
+check( 'rest mixed case', ectaroship_is_settings_group_request( '/Wc/V3/Settings/Ectaroship', 'Ectaroship' ), true );
+check( 'rest other group', ectaroship_is_settings_group_request( '/wc/v3/settings/general', 'general' ), false );
+check( 'rest no group', ectaroship_is_settings_group_request( '/wc/v3/settings/ectaroship', null ), false );
+check( 'rest other namespace', ectaroship_is_settings_group_request( '/other/v1/ectaroship', 'ectaroship' ), false );
+
+// Locale is part of the cache key.
+$b7 = $body; $b7['locale'] = 'nl_NL';
+$b8 = $body; $b8['locale'] = 'de_DE';
+check( 'locale in key', ectaroship_cache_key( 'k', $b7 ) !== ectaroship_cache_key( 'k', $b8 ), true );
+
 echo "$n checks, $fail failed\n";
 exit( $fail ? 1 : 0 );

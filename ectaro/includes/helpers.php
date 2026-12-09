@@ -173,6 +173,7 @@ function ectaroship_cache_key( $key, array $body ) {
 		strtolower( isset( $dest['city'] ) ? $dest['city'] : '' ),
 		$body['currency'],
 		$body['context'],
+		isset( $body['locale'] ) ? $body['locale'] : '',
 		$lines,
 	);
 	return 'ectaroship_r_' . md5( wp_json_encode( $parts ) );
@@ -316,4 +317,16 @@ function ectaroship_hello_due( $pending, $has_key, $can ) {
  */
 function ectaroship_clean_yes_no( $value ) {
 	return ( 'yes' === $value || true === $value || 1 === $value || '1' === $value ) ? 'yes' : 'no';
+}
+
+/**
+ * Is this REST request one for the ectaroship settings group of WooCommerce's settings API? Decided on the matched
+ * route's group_id (WordPress matches routes case-insensitively, so "/WC/v3/settings/ECTAROSHIP/..." is the same route).
+ *
+ * @param string $route    Matched route, e.g. /wc/v3/settings/ectaroship/ectaroship_connection_key.
+ * @param mixed  $group_id The route's group_id argument.
+ * @return bool
+ */
+function ectaroship_is_settings_group_request( $route, $group_id ) {
+	return is_string( $group_id ) && 'ectaroship' === strtolower( $group_id ) && 1 === preg_match( '#^/wc/v[0-9]+/settings/#i', (string) $route );
 }

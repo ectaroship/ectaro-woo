@@ -85,15 +85,17 @@ function ectaroship_write_order_pickup( $order, $choice ) {
 /* ---------- Assets (both checkouts) ---------- */
 
 /**
- * Cache-busting version of one of our own assets: plugin version + file time (CDNs cache static files for hours).
+ * Is the checkout page the Checkout block? The page content first (has_block), then WooCommerce's own detection
+ * (CartCheckoutUtils, which also looks at the block theme's checkout template).
  *
- * @param string $file File name below assets/.
- * @return string
+ * @return bool
  */
-function ectaroship_asset_ver( $file ) {
-	$path  = plugin_dir_path( ECTAROSHIP_FILE ) . 'assets/' . $file;
-	$mtime = file_exists( $path ) ? filemtime( $path ) : 0;
-	return ECTAROSHIP_VERSION . ( $mtime ? '.' . $mtime : '' );
+function ectaroship_is_block_checkout() {
+	if ( function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' ) ) {
+		return true;
+	}
+	$utils = '\\Automattic\\WooCommerce\\Blocks\\Utils\\CartCheckoutUtils';
+	return class_exists( $utils ) && method_exists( $utils, 'is_checkout_block_default' ) && (bool) $utils::is_checkout_block_default();
 }
 
 add_action(
@@ -102,7 +104,7 @@ add_action(
 		if ( ! function_exists( 'is_checkout' ) || ! is_checkout() || is_wc_endpoint_url( 'order-received' ) ) {
 			return;
 		}
-		$is_block = function_exists( 'has_block' ) && has_block( 'woocommerce/checkout' );
+		$is_block = ectaroship_is_block_checkout();
 		$url      = plugins_url( 'assets/', ECTAROSHIP_FILE );
 
 		wp_enqueue_style( 'ectaroship-leaflet', $url . 'vendor/leaflet/leaflet.css', array(), '1.9.4' );
@@ -140,7 +142,7 @@ add_action(
 			wp_enqueue_script(
 				'ectaroship-pickup-blocks',
 				$url . 'pickup-blocks.js',
-				array( 'wp-plugins', 'wp-element', 'wp-data', 'wc-blocks-checkout', 'ectaroship-picker' ),
+				array( 'wp-plugins', 'wp-element', 'wp-data', 'wp-api-fetch', 'wc-blocks-checkout', 'ectaroship-picker' ),
 				ectaroship_asset_ver( 'pickup-blocks.js' ),
 				true
 			);
@@ -185,7 +187,7 @@ add_action(
 add_action(
 	'woocommerce_after_shipping_rate',
 	function ( $rate ) {
-		if ( ! is_checkout() || has_block( 'woocommerce/checkout' ) || 'ectaroship' !== $rate->get_method_id() ) {
+		if ( ! is_checkout() || ectaroship_is_block_checkout() || 'ectaroship' !== $rate->get_method_id() ) {
 			return;
 		}
 		$chosen = WC()->session ? (array) WC()->session->get( 'chosen_shipping_methods' ) : array();

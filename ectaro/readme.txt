@@ -2,7 +2,7 @@
 Contributors: ectaro
 Tags: shipping, woocommerce, pickup point, checkout, dpd
 Requires at least: 6.2
-Tested up to: 7.2
+Tested up to: 6.9
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
@@ -28,7 +28,7 @@ You need an Ectaroship account. The plugin does nothing until it is connected.
 == Installation ==
 
 1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required. If your store is already connected in Ectaroship, it is connected automatically within a few seconds: reload WooCommerce > Settings > Shipping > Ectaroship to see "Connected to Ectaroship".
-2. Otherwise, go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect your store to Ectaroship**. Approve the access request in WordPress, then log in to Ectaroship and complete the connection. (If you were given a connection key, you can also paste it in the "Connection key" field.)
+2. Otherwise, go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect your store to Ectaroship**. Ectaroship opens in your browser: log in and confirm the store there, then approve the access request in WordPress. (If you were given a connection key, you can also paste it in the "Connection key" field.)
 3. Go to WooCommerce > Settings > Shipping, open a shipping zone, click **Add shipping method** and add **Ectaroship**.
 4. Turn on "Show Ectaroship rates" for your store in your Ectaroship account.
 
@@ -48,11 +48,11 @@ Ectaroship returns the price the customer pays including VAT. If your store calc
 
 = Can I use a different API address (staging)? =
 
-Developers can define `ECTAROSHIP_API_BASE` in wp-config.php. The setting page shows the address in use, read only.
+Developers can define `ECTAROSHIP_API_BASE` in wp-config.php. The address is not shown on the settings page.
 
 = Which data is stored in my shop? =
 
-The connection key, the map settings from the last answer, the time and result of the last request, and short-lived cached answers. On the order: the shipping line (Ectaroship service) and the chosen pickup point. Everything is removed when you delete the plugin.
+The connection key, the map settings from the last answer, the time and result of the last request, and short-lived cached answers. On the order: the shipping line (Ectaroship service) and the chosen pickup point. The plugin's own settings, cached answers and the connection key are removed when you delete the plugin; the pickup point already saved on an order stays with the order.
 
 == External services ==
 
@@ -82,7 +82,7 @@ Used to switch "Show Ectaroship rates at checkout" on or off from the plugin's s
 * When: only when you click the switch on the plugin's settings page. Never on page load, on a schedule or in the background.
 * Address: https://api.ectaro.com/platform/v1/callback/woocommerce_checkout_toggle (same service, terms and privacy policy as above).
 
-The **Connect your store to Ectaroship** button only opens an Ectaroship address in your browser (with your store URL) to start WooCommerce's standard API access request. Nothing is shared with Ectaroship until you approve that request in WordPress.
+The **Connect your store to Ectaroship** button only opens an Ectaroship address in your browser (with your store URL). There you log in and confirm the store; Ectaroship then starts WooCommerce's standard API access request, and nothing more is shared until you approve it in WordPress.
 
 The address defaults to https://api.ectaro.com and can be overridden by the store owner with the `ECTAROSHIP_API_BASE` constant.
 

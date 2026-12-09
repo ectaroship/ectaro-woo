@@ -21,6 +21,8 @@ class Ectaroship_Api {
 	const OPT_CHECKOUT  = 'ectaroship_checkout_enabled';
 	const TIMEOUT       = 5;
 	const TTL_CAP       = 600;
+	const EMPTY_TTL     = 60;
+	const CONTEXT_HEADER = 'HTTP_X_ECTAROSHIP_CONTEXT';
 
 	/**
 	 * API base without trailing slash. Constant ECTAROSHIP_API_BASE (wp-config.php) wins.
@@ -113,6 +115,15 @@ class Ectaroship_Api {
 	}
 
 	/**
+	 * Has the merchant switched Ectaroship rates off at checkout? (Option never set = on.)
+	 *
+	 * @return bool
+	 */
+	public static function checkout_enabled() {
+		return 'no' !== get_option( self::OPT_CHECKOUT, '' );
+	}
+
+	/**
 	 * Is the breaker open (API considered down)?
 	 *
 	 * @return bool
@@ -144,14 +155,10 @@ class Ectaroship_Api {
 			if ( '/wc/store/v1/checkout' === substr( $route, 0, 21 ) || '/wc/store/checkout' === substr( $route, 0, 18 ) ) {
 				return 'checkout';
 			}
-			// Cart updates made by the checkout block: judge by the page the request came from.
-			$referer = isset( $_SERVER['HTTP_REFERER'] ) ? esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) ) : '';
-			if ( '' !== $referer && function_exists( 'wc_get_checkout_url' ) ) {
-				$ref_path  = untrailingslashit( (string) wp_parse_url( $referer, PHP_URL_PATH ) );
-				$page_path = untrailingslashit( (string) wp_parse_url( wc_get_checkout_url(), PHP_URL_PATH ) );
-				if ( '' !== $page_path && $ref_path === $page_path ) {
-					return 'checkout';
-				}
+			// Cart updates made by the checkout block: pickup-blocks.js (loaded only on the block checkout page) adds the
+			// header X-Ectaroship-Context: checkout to every Store API request. No Referer guessing.
+			if ( isset( $_SERVER[ self::CONTEXT_HEADER ] ) && 'checkout' === sanitize_text_field( wp_unslash( $_SERVER[ self::CONTEXT_HEADER ] ) ) ) {
+				return 'checkout';
 			}
 			return 'cart';
 		}
@@ -214,8 +221,12 @@ class Ectaroship_Api {
 		}
 		$ttl = isset( $answer['ttlSeconds'] ) && is_numeric( $answer['ttlSeconds'] ) ? (int) $answer['ttlSeconds'] : 60;
 		$ttl = min( $ttl, self::TTL_CAP );
-		// An empty list is not cached: it may be a refusal (rate limit, error) and would hide the rates for every buyer.
-		if ( $ttl > 0 && ! empty( $answer['rates'] ) ) {
+		// An empty answer (rates off, non-EUR, no rate for the destination, rate limit) is cached only briefly so a
+		// cart change does not cost a blocking call each time. Transport errors never get here (call() returns null).
+		if ( empty( $answer['rates'] ) ) {
+			$ttl = min( $ttl, self::EMPTY_TTL );
+		}
+		if ( $ttl > 0 ) {
 			set_transient( $cache_key, $answer, $ttl );
 		}
 		return $answer;

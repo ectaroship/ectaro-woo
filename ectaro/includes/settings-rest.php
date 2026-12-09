@@ -43,7 +43,7 @@ add_filter('woocommerce_admin_settings_sanitize_option_ectaroship_checkout_enabl
 add_filter(
 	'rest_request_after_callbacks',
 	function ( $response, $handler, $request ) {
-		if ( ! $response instanceof WP_REST_Response || ! preg_match( '#^/wc/v[0-9]+/settings/ectaroship(/|$)#', (string) $request->get_route() ) ) {
+		if ( ! $response instanceof WP_REST_Response || ! ectaroship_is_settings_group_request( (string) $request->get_route(), $request['group_id'] ) ) {
 			return $response;
 		}
 		$data = $response->get_data();

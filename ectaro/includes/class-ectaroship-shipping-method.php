@@ -57,7 +57,7 @@ class Ectaroship_Shipping_Method extends WC_Shipping_Method {
 	public function calculate_shipping( $package = array() ) {
 		try {
 			$key = Ectaroship_Api::connection_key();
-			if ( '' === $key || Ectaroship_Api::is_down() ) {
+			if ( '' === $key || ! Ectaroship_Api::checkout_enabled() || Ectaroship_Api::is_down() ) {
 				return;
 			}
 			$body = $this->build_body( $package );
@@ -167,7 +167,7 @@ class Ectaroship_Shipping_Method extends WC_Shipping_Method {
 		return array(
 			'site'              => home_url(),
 			'currency'          => get_woocommerce_currency(),
-			'locale'            => get_locale(),
+			'locale'            => determine_locale(),
 			'context'           => Ectaroship_Api::context(),
 			'destination'       => array(
 				'country'  => isset( $dest['country'] ) ? (string) $dest['country'] : '',

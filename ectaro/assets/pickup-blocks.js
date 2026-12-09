@@ -17,6 +17,7 @@
 	var useSelect = window.wp.data.useSelect;
 	var Slot = window.wc.blocksCheckout.ExperimentalOrderShippingPackages;
 	var extensionCartUpdate = window.wc.blocksCheckout.extensionCartUpdate;
+	var apiFetch = window.wp.apiFetch;
 	var S = (window.ectaroshipPickup || {}).strings || {};
 
 	// Survives a re-mount of the component when the cart refreshes.
@@ -110,6 +111,23 @@
 					P.open({ points: points, carrier: carrier, selectedId: current.id, trigger: e.currentTarget, onSelect: choose });
 				}
 			}, S.change || 'Change'));
+	}
+
+	// This script only runs on the Checkout block page. Mark every Store API request made from here so the server
+	// knows it is a checkout (not a cart) calculation: Java then also looks up the pickup points.
+	if (apiFetch && apiFetch.use) {
+		apiFetch.use(function (options, next) {
+			var url = options.path || options.url || '';
+			if (url.indexOf('/wc/store') !== -1) {
+				options.headers = Object.assign({}, options.headers, { 'X-Ectaroship-Context': 'checkout' });
+			}
+			return next(options);
+		});
+	}
+
+	// The slot is experimental in WooCommerce Blocks: without it there is nothing to render into.
+	if (!Slot) {
+		return;
 	}
 
 	registerPlugin('ectaroship-pickup', {
