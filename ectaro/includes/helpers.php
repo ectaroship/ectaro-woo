@@ -330,3 +330,15 @@ function ectaroship_clean_yes_no( $value ) {
 function ectaroship_is_settings_group_request( $route, $group_id ) {
 	return is_string( $group_id ) && 'ectaroship' === strtolower( $group_id ) && 1 === preg_match( '#^/wc/v[0-9]+/settings/#i', (string) $route );
 }
+
+/**
+ * Cache-busting version of one of our own assets: plugin version + file time (CDNs cache static files for hours).
+ *
+ * @param string $file File name below assets/.
+ * @return string
+ */
+function ectaroship_asset_ver( $file ) {
+	$path  = plugin_dir_path( ECTAROSHIP_FILE ) . 'assets/' . $file;
+	$mtime = file_exists( $path ) ? filemtime( $path ) : 0;
+	return ECTAROSHIP_VERSION . ( $mtime ? '.' . $mtime : '' );
+}

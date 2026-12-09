@@ -151,5 +151,18 @@ $b7 = $body; $b7['locale'] = 'nl_NL';
 $b8 = $body; $b8['locale'] = 'de_DE';
 check( 'locale in key', ectaroship_cache_key( 'k', $b7 ) !== ectaroship_cache_key( 'k', $b8 ), true );
 
+
+// Every ectaroship_*() function the plugin calls must be defined somewhere in the plugin (a removed helper = fatal error).
+$src = '';
+foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( dirname( __DIR__ ) . '/ectaro' ) ) as $f ) {
+	if ( substr( (string) $f, -4 ) === '.php' ) {
+		$src .= file_get_contents( (string) $f ) . "\n";
+	}
+}
+preg_match_all( '/\bfunction\s+(ectaroship_[a-z0-9_]+)\s*\(/i', $src, $defined );
+preg_match_all( '/(?<![\w>:$\'"])(ectaroship_[a-z0-9_]+)\s*\(/', $src, $called );
+$missing = array_values( array_diff( array_unique( $called[1] ), $defined[1] ) );
+check( 'every called ectaroship_* function is defined', $missing, array() );
+
 echo "$n checks, $fail failed\n";
 exit( $fail ? 1 : 0 );
