@@ -195,9 +195,13 @@ class Ectaroship_Settings {
 	}
 
 	/**
-	 * Read-only API base row.
+	 * Read-only API base row, only when ECTAROSHIP_API_BASE overrides the default.
 	 */
 	public static function render_api_base() {
+		// Shown only on a developer/test install that overrides the address in wp-config.php; merchants never see it.
+		if ( 'https://api.ectaro.com' === Ectaroship_Api::api_base() ) {
+			return;
+		}
 		?>
 		<tr valign="top">
 			<th scope="row" class="titledesc"><?php esc_html_e( 'API base', 'ectaro' ); ?></th>
