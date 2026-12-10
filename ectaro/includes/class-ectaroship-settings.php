@@ -18,7 +18,8 @@ class Ectaroship_Settings {
 	 * Hook in.
 	 */
 	public static function init() {
-		add_action( 'admin_init', array( __CLASS__, 'maybe_send_hello' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'connect_notice' ) );
+		add_action( 'admin_post_ectaroship_hello_dismiss', array( __CLASS__, 'handle_not_now' ) );
 		add_action( 'admin_post_ectaroship_hello', array( __CLASS__, 'handle_try_again' ) );
 		add_action( 'admin_post_ectaroship_checkout_toggle', array( __CLASS__, 'handle_checkout_toggle' ) );
 		add_filter( 'woocommerce_get_sections_shipping', array( __CLASS__, 'add_section' ) );
@@ -33,22 +34,36 @@ class Ectaroship_Settings {
 	}
 
 	/**
-	 * The page after the user's Activate click: send the one-shot hello, once, without waiting for the answer.
+	 * Notice offering to connect the store after activation. Showing it sends nothing: the store URL only goes to
+	 * Ectaroship when the admin clicks Connect.
 	 */
-	public static function maybe_send_hello() {
-		$pending = get_option( Ectaroship_Api::OPT_HELLO );
-		if ( ! ectaroship_hello_due( $pending, '' !== Ectaroship_Api::connection_key(), current_user_can( 'manage_woocommerce' ) ) ) {
-			if ( $pending && current_user_can( 'manage_woocommerce' ) ) {
-				delete_option( Ectaroship_Api::OPT_HELLO ); // Already connected: nothing to announce.
-			}
+	public static function connect_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || ! ectaroship_hello_notice_due( get_option( Ectaroship_Api::OPT_HELLO ), '' !== Ectaroship_Api::connection_key(), current_user_can( 'manage_woocommerce' ) ) ) {
 			return;
 		}
-		delete_option( Ectaroship_Api::OPT_HELLO );
-		Ectaroship_Api::send_hello( false );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only decides where the notice is shown.
+		$on_settings = 'woocommerce_page_wc-settings' === $screen->id && isset( $_GET['section'] ) && self::SECTION === sanitize_key( wp_unslash( $_GET['section'] ) );
+		if ( ! in_array( $screen->id, array( 'plugins', 'dashboard' ), true ) && ! $on_settings ) {
+			return;
+		}
+		$connect = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
+		$not_now = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello_dismiss' ), 'ectaroship_hello_dismiss' );
+		?>
+		<div class="notice notice-info">
+			<p><strong><?php esc_html_e( 'Connect Ectaro to your Ectaroship account', 'ectaro' ); ?></strong></p>
+			<p><?php esc_html_e( 'If this store is already connected in Ectaroship, click Connect: your store address (URL) is sent to Ectaroship to find your account and set up the plugin. Nothing is sent until you click.', 'ectaro' ); ?></p>
+			<p>
+				<a class="button button-primary" href="<?php echo esc_url( $connect ); ?>"><?php esc_html_e( 'Connect', 'ectaro' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $not_now ); ?>"><?php esc_html_e( 'Not now', 'ectaro' ); ?></a>
+			</p>
+		</div>
+		<?php
 	}
 
 	/**
-	 * The Try again button: nonce and capability checked, sends the hello, goes back to the settings page.
+	 * The Connect button of the notice and the Try again button: nonce and capability checked, sends the hello (the
+	 * store URL) because the admin clicked, forgets the one-shot flag, goes back to the settings page.
 	 */
 	public static function handle_try_again() {
 		if ( ! current_user_can( 'manage_woocommerce' ) ) {
@@ -56,7 +71,22 @@ class Ectaroship_Settings {
 		}
 		check_admin_referer( 'ectaroship_hello' );
 		Ectaroship_Api::send_hello( true );
+		delete_option( Ectaroship_Api::OPT_HELLO );
 		wp_safe_redirect( add_query_arg( 'ectaroship_hello', '1', self::settings_url() ) );
+		exit;
+	}
+
+	/**
+	 * The Not now button of the notice: nonce and capability checked, only forgets the one-shot flag (no request).
+	 */
+	public static function handle_not_now() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'ectaro' ), '', array( 'response' => 403 ) );
+		}
+		check_admin_referer( 'ectaroship_hello_dismiss' );
+		delete_option( Ectaroship_Api::OPT_HELLO );
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : self::settings_url() );
 		exit;
 	}
 
@@ -166,15 +196,24 @@ class Ectaroship_Settings {
 	 * connection key behind a "Change" / "I have a key" toggle (a native details element, no script).
 	 */
 	public static function render_status() {
-		$key     = Ectaroship_Api::connection_key();
-		$has_key = '' !== $key;
-		$last    = get_option( Ectaroship_Api::OPT_LAST_CALL );
-		$connect = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() ) . '&from=plugin';
+		$key      = Ectaroship_Api::connection_key();
+		$has_key  = '' !== $key;
+		$last     = get_option( Ectaroship_Api::OPT_LAST_CALL );
+		$connect  = Ectaroship_Api::api_base() . '/platform/v1/callback/woocommerce_install?shop=' . rawurlencode( home_url() ) . '&from=plugin';
 		$checkout = get_option( Ectaroship_Api::OPT_CHECKOUT, '' );
 		$is_on    = 'yes' === $checkout;
-		$toggle   = wp_nonce_url( add_query_arg( array( 'action' => 'ectaroship_checkout_toggle', 'enabled' => $is_on ? 'no' : 'yes' ), admin_url( 'admin-post.php' ) ), 'ectaroship_checkout_toggle' );
+		$toggle   = wp_nonce_url(
+			add_query_arg(
+				array(
+					'action'  => 'ectaroship_checkout_toggle',
+					'enabled' => $is_on ? 'no' : 'yes',
+				),
+				admin_url( 'admin-post.php' )
+			),
+			'ectaroship_checkout_toggle'
+		);
 		$notice   = isset( $_GET['ectaroship_toggle'] ) ? sanitize_key( wp_unslash( $_GET['ectaroship_toggle'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only selects a fixed notice.
-		$retry   = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
+		$retry    = wp_nonce_url( admin_url( 'admin-post.php?action=ectaroship_hello' ), 'ectaroship_hello' );
 		?>
 		<tr valign="top">
 			<td class="forminp" colspan="2" style="padding-left:0;">
@@ -204,7 +243,7 @@ class Ectaroship_Settings {
 										esc_html_e( 'Ectaroship rates are not shown at checkout. Switch on here or in your Ectaroship panel.', 'ectaro' );
 									}
 								} else {
-									esc_html_e( 'Is your store already connected in Ectaroship? Click Try again, or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' );
+									esc_html_e( 'Is your store already connected in Ectaroship? Click Try again (this sends your store address (URL) to Ectaroship to find your account), or copy the connection key from the Checkout tab of your WooCommerce integration in the Ectaroship panel and paste it below.', 'ectaro' );
 								}
 								?>
 							</p>

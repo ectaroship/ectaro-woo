@@ -1,40 +1,61 @@
 <?php
 /**
- * EC-1623: REST settings group "ectaroship" so Ectaroship's server can push the connection key with the store's own
+ * REST settings group "ectaroship" so Ectaroship's server can push the connection key with the store's own
  * WooCommerce REST key: PUT /wc/v3/settings/ectaroship/ectaroship_connection_key {"value": "<64 hex>"} (manage_woocommerce).
- * Only connection_key is exposed (plan §7 row 4); the API base is a wp-config constant, never REST-writable.
+ * Only connection_key is exposed; the API base is a wp-config constant, never REST-writable.
+ *
+ * @package Ectaroship
  */
-defined('ABSPATH') || exit;
 
-add_filter('woocommerce_settings_groups', function ($groups) {
-    $groups[] = ['id' => 'ectaroship', 'label' => 'Ectaroship', 'description' => '', 'parent_id' => '', 'sub_groups' => []];
-    return $groups;
-});
+defined( 'ABSPATH' ) || exit;
 
-add_filter('woocommerce_settings-ectaroship', function ($settings) {
-    $settings[] = [
-        'id'          => 'ectaroship_connection_key', // must equal option_key: WC_Admin_Settings::save_fields reads the value by id (WC 11.3.1)
-        'option_key'  => 'ectaroship_connection_key',
-        'label'       => 'Connection key',
-        'description' => '',
-        'type'        => 'password',
-        'default'     => '',
-    ];
-    $settings[] = [
-        'id'          => 'ectaroship_checkout_enabled', // id = option_key, same trap as above
-        'option_key'  => 'ectaroship_checkout_enabled',
-        'label'       => 'Show Ectaroship rates at checkout',
-        'description' => '',
-        'type'        => 'select',
-        'options'     => ['yes' => 'yes', 'no' => 'no'],
-        'default'     => '',
-    ];
-    return $settings;
-});
+add_filter(
+	'woocommerce_settings_groups',
+	function ( $groups ) {
+		$groups[] = array(
+			'id'          => 'ectaroship',
+			'label'       => __( 'Ectaroship', 'ectaro' ),
+			'description' => '',
+			'parent_id'   => '',
+			'sub_groups'  => array(),
+		);
+		return $groups;
+	}
+);
 
-add_filter('woocommerce_admin_settings_sanitize_option_ectaroship_checkout_enabled', function ($value) {
-    return ectaroship_clean_yes_no($value);
-});
+add_filter(
+	'woocommerce_settings-ectaroship',
+	function ( $settings ) {
+		$settings[] = array(
+			'id'          => 'ectaroship_connection_key', // Must equal option_key: WC_Admin_Settings::save_fields reads the value by id (WC 11.3.1).
+			'option_key'  => 'ectaroship_connection_key',
+			'label'       => __( 'Connection key', 'ectaro' ),
+			'description' => '',
+			'type'        => 'password',
+			'default'     => '',
+		);
+		$settings[] = array(
+			'id'          => 'ectaroship_checkout_enabled', // The id is the option_key, same trap as above.
+			'option_key'  => 'ectaroship_checkout_enabled',
+			'label'       => __( 'Show Ectaroship rates at checkout', 'ectaro' ),
+			'description' => '',
+			'type'        => 'select',
+			'options'     => array(
+				'yes' => 'yes',
+				'no'  => 'no',
+			),
+			'default'     => '',
+		);
+		return $settings;
+	}
+);
+
+add_filter(
+	'woocommerce_admin_settings_sanitize_option_ectaroship_checkout_enabled',
+	function ( $value ) {
+		return ectaroship_clean_yes_no( $value );
+	}
+);
 
 /**
  * Never return the key itself over REST (a read-only WooCommerce REST key could read it): only a mask with its last

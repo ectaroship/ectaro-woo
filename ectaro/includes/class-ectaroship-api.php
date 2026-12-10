@@ -12,16 +12,16 @@ defined( 'ABSPATH' ) || exit;
  */
 class Ectaroship_Api {
 
-	const OPT_KEY       = 'ectaroship_connection_key';
-	const OPT_MAP       = 'ectaroship_map';
-	const OPT_LAST_CALL = 'ectaroship_last_call';
-	const T_DOWN        = 'ectaroship_api_down';
-	const T_FAILS       = 'ectaroship_api_fails';
-	const OPT_HELLO     = 'ectaroship_hello_pending';
-	const OPT_CHECKOUT  = 'ectaroship_checkout_enabled';
-	const TIMEOUT       = 5;
-	const TTL_CAP       = 600;
-	const EMPTY_TTL     = 60;
+	const OPT_KEY        = 'ectaroship_connection_key';
+	const OPT_MAP        = 'ectaroship_map';
+	const OPT_LAST_CALL  = 'ectaroship_last_call';
+	const T_DOWN         = 'ectaroship_api_down';
+	const T_FAILS        = 'ectaroship_api_fails';
+	const OPT_HELLO      = 'ectaroship_hello_pending';
+	const OPT_CHECKOUT   = 'ectaroship_checkout_enabled';
+	const TIMEOUT        = 5;
+	const TTL_CAP        = 600;
+	const EMPTY_TTL      = 60;
 	const CONTEXT_HEADER = 'HTTP_X_ECTAROSHIP_CONTEXT';
 
 	/**
@@ -48,12 +48,12 @@ class Ectaroship_Api {
 	}
 
 	/**
-	 * Tell Ectaroship the plugin is installed on this store ("hello"). Only ever called after a user click
-	 * (Activate, or the Try again button). The answer is 202 without a body: if the store is already connected,
+	 * Tell Ectaroship the plugin is installed on this store ("hello"). Only ever called after an explicit click
+	 * (Connect in the admin notice, or the Try again button on the settings page). The answer is 202 without a body: if the store is already connected,
 	 * Ectaroship pushes the connection key into this store through the plugin's REST settings; the plugin never
 	 * receives a key in the response.
 	 *
-	 * @param bool $blocking Wait for the answer (Try again) or fire and forget (after Activate).
+	 * @param bool $blocking Wait for the answer or fire and forget.
 	 * @return bool True when the request was accepted (non-blocking: when it was handed off without error).
 	 */
 	public static function send_hello( $blocking ) {
