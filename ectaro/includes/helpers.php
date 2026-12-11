@@ -298,14 +298,15 @@ function ectaroship_clean_title( $title ) {
 }
 
 /**
- * Should the one-shot "hello" after Activate be sent now?
+ * Should the "Connect Ectaro to your Ectaroship account" notice be shown? Nothing is sent by showing it: the hello
+ * is only sent when the admin clicks Connect.
  *
- * @param mixed $pending  Value of the one-shot option.
- * @param bool  $has_key  A connection key is already stored.
- * @param bool  $can      The current user can manage WooCommerce.
+ * @param mixed $pending Value of the one-shot option set on activation.
+ * @param bool  $has_key A connection key is already stored.
+ * @param bool  $can     The current user can manage WooCommerce.
  * @return bool
  */
-function ectaroship_hello_due( $pending, $has_key, $can ) {
+function ectaroship_hello_notice_due( $pending, $has_key, $can ) {
 	return ! empty( $pending ) && $can && ! $has_key;
 }
 

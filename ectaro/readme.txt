@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ You need an Ectaroship account. The plugin does nothing until it is connected.
 
 == Installation ==
 
-1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required. If your store is already connected in Ectaroship, it is connected automatically within a few seconds: reload WooCommerce > Settings > Shipping > Ectaroship to see "Connected to Ectaroship".
+1. Install and activate the plugin (Plugins > Add New, or upload the zip). WooCommerce 8.0 or newer is required. If your store is already connected in Ectaroship, click **Connect** in the notice that appears after activation (or **Try again** under WooCommerce > Settings > Shipping > Ectaroship): your store address (URL) is sent to Ectaroship, and after a few seconds the settings page shows "Connected to Ectaroship". Nothing is sent before you click.
 2. Otherwise, go to WooCommerce > Settings > Shipping > Ectaroship and click **Connect your store to Ectaroship**. Ectaroship opens in your browser: log in and confirm the store there, then approve the access request in WordPress. (If you were given a connection key, you can also paste it in the "Connection key" field.)
 3. Go to WooCommerce > Settings > Shipping, open a shipping zone, click **Add shipping method** and add **Ectaroship**.
 4. Turn on "Show Ectaroship rates" for your store in your Ectaroship account.
@@ -68,10 +68,10 @@ Used to calculate shipping rates and to find pickup points.
 
 = Ectaroship API: announcing the plugin =
 
-Used to let Ectaroship know the plugin is installed on your store, so a store that is already connected in Ectaroship gets its connection key without any copying.
+Used to let Ectaroship know the plugin is installed on your store, so a store that is already connected in Ectaroship gets its connection key without any copying. This is only done when you ask for it.
 
 * What is sent: the store URL only. The answer carries no data; if your store is already connected in Ectaroship, Ectaroship then writes the connection key into your store through the plugin's own settings API.
-* When: once, right after you click Activate for the plugin (only if no connection key is stored yet), and each time you click the **Try again** button on the plugin's settings page. Never on page load, on a schedule or in the background.
+* When: only when you click **Connect** in the notice shown after activation, or **Try again** on the plugin's settings page. Activating the plugin, loading admin pages and showing the notice send nothing. Never on a schedule or in the background.
 * Address: https://api.ectaro.com/platform/v1/callback/woocommerce_plugin_hello (same service, terms and privacy policy as above).
 
 = Ectaroship API: checkout switch =
@@ -91,14 +91,20 @@ The address defaults to https://api.ectaro.com and can be overridden by the stor
 Used to draw the map in the pickup point picker. The map is only loaded when the customer opens the picker on the checkout page.
 
 * What is sent: the customer's browser requests map images directly from the tile host, so the host receives the customer's IP address and the map area being viewed (tile coordinates).
+* The tile host is only used to load map images (PNG tiles), never scripts or styles, and must be an https address with {z}/{x}/{y} placeholders; anything else is ignored.
 * The tile host is chosen by Ectaroship's server and is sent with the shipping rates, so Ectaroship can change it without a plugin update. The default is OpenStreetMap: https://tile.openstreetmap.org - Tile usage policy: https://operations.osmfoundation.org/policies/tiles/ - Privacy policy: https://wiki.osmfoundation.org/wiki/Privacy_Policy
-* The map library Leaflet 1.9.4 (BSD 2-Clause) is bundled with the plugin and loaded from your own site. `assets/vendor/leaflet/leaflet.js` is the official release build (only the trailing source-map comment removed); its human-readable source is at https://github.com/Leaflet/Leaflet/tree/v1.9.4 (see also https://leafletjs.com).
+* The map library Leaflet 1.9.4 (BSD 2-Clause) is bundled with the plugin and loaded from your own site. `assets/vendor/leaflet/leaflet.js` is the official release build (only the trailing source-map comment removed); the unminified source is bundled next to it as `assets/vendor/leaflet/leaflet-src.js` (not loaded by the plugin), and also at https://github.com/Leaflet/Leaflet/tree/v1.9.4 (see also https://leafletjs.com).
 
 == Source code ==
 
-The full, unminified source of this plugin is public at https://github.com/ectaroship/ectaro-woo . Everything in the plugin is human-readable except the bundled Leaflet library (see External services above for its source).
+The full, unminified source of this plugin is public at https://github.com/ectaroship/ectaro-woo . Everything in the plugin is human-readable; the bundled Leaflet library ships both as the release build (leaflet.js) and as unminified source (leaflet-src.js), see External services above.
 
 == Changelog ==
+
+= 0.1.3 =
+* Connecting to Ectaroship now needs an explicit click: after activation a notice offers **Connect** (or **Not now**); nothing is sent to Ectaroship before that.
+* Translations are no longer bundled; they come from translate.wordpress.org.
+* The unminified Leaflet source (leaflet-src.js) is included; coding standards cleanup.
 
 = 0.1.2 =
 * Connecting from Ectaroship now asks you to confirm the shop and account before keys are created.
@@ -114,6 +120,9 @@ The full, unminified source of this plugin is public at https://github.com/ectar
 * First release: live rates, pickup point picker (list and map) for the block and classic checkout, connection settings.
 
 == Upgrade Notice ==
+
+= 0.1.3 =
+Connecting to Ectaroship now needs an explicit click; translations come from translate.wordpress.org.
 
 = 0.1.2 =
 Safer connection flow and settings fixes.

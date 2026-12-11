@@ -3,7 +3,7 @@
  * Plugin Name:       Ectaro
  * Plugin URI:        https://github.com/ectaroship/ectaro-woo
  * Description:       Live Ectaroship shipping rates and pickup point selection at checkout.
- * Version:           0.1.2
+ * Version:           0.1.3
  * Requires at least: 6.2
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -21,7 +21,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ECTAROSHIP_VERSION', '0.1.2' );
+define( 'ECTAROSHIP_VERSION', '0.1.3' );
 define( 'ECTAROSHIP_FILE', __FILE__ );
 define( 'ECTAROSHIP_MIN_WC', '8.0' );
 
@@ -37,32 +37,13 @@ add_action(
 );
 
 /**
- * Activation only sets a one-shot flag. The hello to Ectaroship is sent on the next admin page load, after the
- * user's Activate click (see Ectaroship_Settings::maybe_send_hello()).
+ * Activation only sets a one-shot flag. Nothing is sent to Ectaroship: the admin gets a notice with a Connect button
+ * and the hello is only sent when that button (or "Try again" on the settings page) is clicked.
  */
 register_activation_hook(
 	__FILE__,
 	function () {
 		update_option( 'ectaroship_hello_pending', 1, false );
-	}
-);
-
-/**
- * Translations: WordPress loads the ones from translate.wordpress.org itself (language packs in wp-content/languages/
- * plugins/). Only when no language pack exists for the current locale, load the .mo bundled in languages/, so the
- * bundled NL/DE/FR/TR keep working. (load_plugin_textdomain() is discouraged for wordpress.org-hosted plugins.)
- */
-add_action(
-	'init',
-	function () {
-		$locale = determine_locale();
-		if ( file_exists( WP_LANG_DIR . '/plugins/ectaro-' . $locale . '.mo' ) ) {
-			return;
-		}
-		$mofile = plugin_dir_path( __FILE__ ) . 'languages/ectaro-' . $locale . '.mo';
-		if ( file_exists( $mofile ) ) {
-			load_textdomain( 'ectaro', $mofile, $locale );
-		}
 	}
 );
 

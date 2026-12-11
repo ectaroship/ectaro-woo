@@ -125,11 +125,11 @@ check( 'title amp', ectaroship_clean_title( 'A &amp; B' ), 'A & B' );
 check( 'title double encoded decoded once', ectaroship_clean_title( 'A &amp;#8211; B' ), 'A &#8211; B' );
 check( 'title tags stripped', ectaroship_clean_title( 'DPD <script>x</script>Home' ), 'DPD xHome' );
 
-// Hello after Activate: one-shot flag, only with the capability and without a key.
-check( 'hello due', ectaroship_hello_due( 1, false, true ), true );
-check( 'hello not pending', ectaroship_hello_due( false, false, true ), false );
-check( 'hello no capability', ectaroship_hello_due( 1, false, false ), false );
-check( 'hello key present', ectaroship_hello_due( 1, true, true ), false );
+// Connect notice after Activate: one-shot flag, only with the capability and without a key (nothing is sent by it).
+check( 'notice due', ectaroship_hello_notice_due( 1, false, true ), true );
+check( 'notice not pending', ectaroship_hello_notice_due( false, false, true ), false );
+check( 'notice no capability', ectaroship_hello_notice_due( 1, false, false ), false );
+check( 'notice key present', ectaroship_hello_notice_due( 1, true, true ), false );
 
 // Checkout switch sanitiser.
 check( 'yes_no yes', ectaroship_clean_yes_no( 'yes' ), 'yes' );
