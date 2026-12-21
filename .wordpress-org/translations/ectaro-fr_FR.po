@@ -3,9 +3,9 @@
 # This file is distributed under the same license as the plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Ectaro for WooCommerce 0.1.2\n"
+"Project-Id-Version: Ectaro for WooCommerce 0.1.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/ectaro/\n"
-"POT-Creation-Date: 2026-12-09 19:43+0300\n"
+"POT-Creation-Date: 2026-12-10 22:37+0300\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -14,7 +14,7 @@ msgstr ""
 "X-Domain: ectaro\n"
 
 #. translators: %s: minimum WooCommerce version
-#: ectaro.php:86
+#: ectaro.php:67
 #, php-format
 msgid ""
 "Ectaro for WooCommerce needs WooCommerce %s or newer and is inactive until "
@@ -23,7 +23,7 @@ msgstr ""
 "Ectaro for WooCommerce nécessite WooCommerce %s ou une version plus récente "
 "et reste inactif d’ici là."
 
-#: ectaro.php:167
+#: ectaro.php:151
 msgid "Settings"
 msgstr "Réglages"
 
@@ -37,56 +37,80 @@ msgstr "Statut HTTP %d"
 msgid "Unreadable answer"
 msgstr "Réponse illisible"
 
+#: includes/class-ectaroship-settings.php:54
+msgid "Connect Ectaro to your Ectaroship account"
+msgstr "Connectez Ectaro à votre compte Ectaroship"
+
 #: includes/class-ectaroship-settings.php:55
-#: includes/class-ectaroship-settings.php:68
+msgid ""
+"If this store is already connected in Ectaroship, click Connect: your store "
+"address (URL) is sent to Ectaroship to find your account and set up the "
+"plugin. Nothing is sent until you click."
+msgstr ""
+"Si cette boutique est déjà connectée dans Ectaroship, cliquez sur Connecter :"
+" l’adresse (URL) de votre boutique est envoyée à Ectaroship pour trouver "
+"votre compte et configurer l’extension. Rien n’est envoyé avant votre clic."
+
+#: includes/class-ectaroship-settings.php:57
+msgid "Connect"
+msgstr "Connecter"
+
+#: includes/class-ectaroship-settings.php:58
+msgid "Not now"
+msgstr "Pas maintenant"
+
+#: includes/class-ectaroship-settings.php:70
+#: includes/class-ectaroship-settings.php:84
+#: includes/class-ectaroship-settings.php:98
 msgid "You do not have permission to do this."
 msgstr "Vous n'avez pas l'autorisation d'effectuer cette action."
 
-#: includes/class-ectaroship-settings.php:99
-#: includes/class-ectaroship-settings.php:120
-#: includes/class-ectaroship-settings.php:147
+#: includes/class-ectaroship-settings.php:129
+#: includes/class-ectaroship-settings.php:150
+#: includes/class-ectaroship-settings.php:177
 #: includes/class-ectaroship-shipping-method.php:24
+#: includes/settings-rest.php:17
 msgid "Ectaroship"
 msgstr "Ectaroship"
 
-#: includes/class-ectaroship-settings.php:122
+#: includes/class-ectaroship-settings.php:152
 msgid ""
 "Live shipping rates and pickup points from your Ectaroship account. After "
 "connecting, add \"Ectaroship\" as a shipping method to a shipping zone."
 msgstr ""
 "Tarifs d’expédition en direct et points relais de votre compte Ectaroship. "
-"Après la connexion, ajoutez « Ectaroship » comme mode de livraison à une "
-"zone de livraison."
+"Après la connexion, ajoutez « Ectaroship » comme mode de livraison à une zone"
+" de livraison."
 
-#: includes/class-ectaroship-settings.php:182
+#: includes/class-ectaroship-settings.php:221
 msgid "Request sent. Reload this page in a few seconds."
 msgstr "Demande envoyée. Rechargez cette page dans quelques secondes."
 
-#: includes/class-ectaroship-settings.php:185
+#: includes/class-ectaroship-settings.php:224
 msgid "Ectaroship rates switched on"
 msgstr "Tarifs Ectaroship activés"
 
-#: includes/class-ectaroship-settings.php:187
+#: includes/class-ectaroship-settings.php:226
 msgid "Ectaroship rates switched off"
 msgstr "Tarifs Ectaroship désactivés"
 
-#: includes/class-ectaroship-settings.php:189
+#: includes/class-ectaroship-settings.php:228
 msgid "Could not reach Ectaroship, try again"
 msgstr "Impossible de joindre Ectaroship, réessayez"
 
-#: includes/class-ectaroship-settings.php:196
+#: includes/class-ectaroship-settings.php:235
 msgid "Connected to Ectaroship"
 msgstr "Connecté à Ectaroship"
 
-#: includes/class-ectaroship-settings.php:196
+#: includes/class-ectaroship-settings.php:235
 msgid "Not connected yet"
 msgstr "Pas encore connecté"
 
-#: includes/class-ectaroship-settings.php:202
+#: includes/class-ectaroship-settings.php:241
 msgid "Ectaroship rates are shown at checkout."
 msgstr "Les tarifs Ectaroship sont affichés lors du paiement."
 
-#: includes/class-ectaroship-settings.php:204
+#: includes/class-ectaroship-settings.php:243
 msgid ""
 "Ectaroship rates are not shown at checkout. Switch on here or in your "
 "Ectaroship panel."
@@ -94,78 +118,81 @@ msgstr ""
 "Les tarifs Ectaroship ne sont pas affichés lors du paiement. Activez-les ici "
 "ou dans votre panneau Ectaroship."
 
-#: includes/class-ectaroship-settings.php:207
+#: includes/class-ectaroship-settings.php:246
 msgid ""
-"Is your store already connected in Ectaroship? Click Try again, or copy the "
+"Is your store already connected in Ectaroship? Click Try again (this sends "
+"your store address (URL) to Ectaroship to find your account), or copy the "
 "connection key from the Checkout tab of your WooCommerce integration in the "
 "Ectaroship panel and paste it below."
 msgstr ""
-"Votre boutique est-elle déjà connectée dans Ectaroship ? Cliquez sur "
-"Réessayer, ou copiez la clé de connexion depuis l'onglet Checkout de votre "
-"intégration WooCommerce dans le panneau Ectaroship et collez-la ci-dessous."
+"Votre boutique est déjà connectée dans Ectaroship ? Cliquez sur Réessayer "
+"(l’adresse (URL) de votre boutique est alors envoyée à Ectaroship pour "
+"trouver votre compte), ou copiez la clé de connexion depuis l’onglet Checkout"
+" de votre intégration WooCommerce dans le panneau Ectaroship et collez-la ci-"
+"dessous."
 
-#: includes/class-ectaroship-settings.php:218
+#: includes/class-ectaroship-settings.php:257 includes/settings-rest.php:40
 msgid "Show Ectaroship rates at checkout"
 msgstr "Afficher les tarifs Ectaroship lors du paiement"
 
-#: includes/class-ectaroship-settings.php:219
+#: includes/class-ectaroship-settings.php:258
 msgid "On"
 msgstr "Activé"
 
-#: includes/class-ectaroship-settings.php:219
+#: includes/class-ectaroship-settings.php:258
 msgid "Off"
 msgstr "Désactivé"
 
-#: includes/class-ectaroship-settings.php:222
+#: includes/class-ectaroship-settings.php:261
 msgid "Not synced yet — use the switch or your Ectaroship panel"
 msgstr ""
 "Pas encore synchronisé — utilisez le commutateur ou votre panneau Ectaroship"
 
-#: includes/class-ectaroship-settings.php:229
+#: includes/class-ectaroship-settings.php:268
 msgid "Open Ectaroship panel"
 msgstr "Ouvrir le panneau Ectaroship"
 
-#: includes/class-ectaroship-settings.php:231
+#: includes/class-ectaroship-settings.php:270
 msgid "Connect your store to Ectaroship"
 msgstr "Connectez votre boutique à Ectaroship"
 
-#: includes/class-ectaroship-settings.php:232
+#: includes/class-ectaroship-settings.php:271
 msgid "Try again"
 msgstr "Réessayer"
 
 #. translators: %s: date and time
-#: includes/class-ectaroship-settings.php:243
+#: includes/class-ectaroship-settings.php:282
 #, php-format
 msgid "Last request to Ectaroship: OK (%s)"
 msgstr "Dernière requête vers Ectaroship : OK (%s)"
 
 #. translators: 1: date and time, 2: reason
-#: includes/class-ectaroship-settings.php:247
+#: includes/class-ectaroship-settings.php:286
 #, php-format
 msgid "Last request to Ectaroship failed (%1$s): %2$s"
 msgstr "Échec de la dernière requête vers Ectaroship (%1$s) : %2$s"
 
-#: includes/class-ectaroship-settings.php:251
+#: includes/class-ectaroship-settings.php:290
 msgid "No checkout has asked for rates yet."
 msgstr "Aucun tarif n'a encore été demandé au checkout."
 
-#: includes/class-ectaroship-settings.php:257
+#: includes/class-ectaroship-settings.php:296
 msgid "Change connection key"
 msgstr "Modifier la clé de connexion"
 
-#: includes/class-ectaroship-settings.php:257
+#: includes/class-ectaroship-settings.php:296
 msgid "I have a connection key"
 msgstr "J'ai une clé de connexion"
 
-#: includes/class-ectaroship-settings.php:258
+#: includes/class-ectaroship-settings.php:297 includes/settings-rest.php:32
 msgid "Connection key"
 msgstr "Clé de connexion"
 
-#: includes/class-ectaroship-settings.php:263
+#: includes/class-ectaroship-settings.php:302
 msgid "64 characters, 0-9 and a-f"
 msgstr "64 caractères, 0-9 et a-f"
 
-#: includes/class-ectaroship-settings.php:264
+#: includes/class-ectaroship-settings.php:303
 msgid ""
 "Normally filled in automatically. Paste a key here only if Ectaroship asked "
 "you to, then click Save changes. Leave the field empty to keep the current "
@@ -175,11 +202,11 @@ msgstr ""
 "Ectaroship vous le demande, puis cliquez sur Enregistrer les modifications. "
 "Laissez le champ vide pour conserver la clé actuelle."
 
-#: includes/class-ectaroship-settings.php:269
+#: includes/class-ectaroship-settings.php:308
 msgid "No Ectaroship account yet? Sign up first:"
 msgstr "Pas encore de compte Ectaroship ? Inscrivez-vous d'abord :"
 
-#: includes/class-ectaroship-settings.php:297
+#: includes/class-ectaroship-settings.php:341
 msgid ""
 "The connection key must be 64 characters (0-9 and a-f). It was not saved."
 msgstr ""
