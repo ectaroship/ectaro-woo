@@ -48,8 +48,8 @@ msgid ""
 "plugin. Nothing is sent until you click."
 msgstr ""
 "Is deze winkel al gekoppeld in Ectaroship? Klik dan op Koppelen: het adres "
-"(URL) van je winkel wordt naar Ectaroship gestuurd om je account te vinden en"
-" de plugin in te stellen. Er wordt niets verstuurd voordat je klikt."
+"(URL) van je winkel wordt naar Ectaroship verzonden om je account te vinden "
+"en de plugin in te stellen. Er wordt niets verzonden voordat je klikt."
 
 #: includes/class-ectaroship-settings.php:57
 msgid "Connect"
@@ -83,7 +83,7 @@ msgstr ""
 
 #: includes/class-ectaroship-settings.php:221
 msgid "Request sent. Reload this page in a few seconds."
-msgstr "Aanvraag verstuurd. Laad deze pagina over een paar seconden opnieuw."
+msgstr "Aanvraag verzonden. Laad deze pagina over een paar seconden opnieuw."
 
 #: includes/class-ectaroship-settings.php:224
 msgid "Ectaroship rates switched on"
@@ -125,8 +125,8 @@ msgid ""
 "Ectaroship panel and paste it below."
 msgstr ""
 "Is je winkel al gekoppeld in Ectaroship? Klik op Opnieuw proberen (hiermee "
-"wordt het adres (URL) van je winkel naar Ectaroship gestuurd om je account te"
-" vinden), of kopieer de verbindingssleutel uit het tabblad Checkout van je "
+"wordt het adres (URL) van je winkel naar Ectaroship verzonden om je account "
+"te vinden), of kopieer de verbindingssleutel uit de tab Checkout van je "
 "WooCommerce-integratie in het Ectaroship-paneel en plak hem hieronder."
 
 #: includes/class-ectaroship-settings.php:257 includes/settings-rest.php:40
@@ -162,13 +162,13 @@ msgstr "Opnieuw proberen"
 #: includes/class-ectaroship-settings.php:282
 #, php-format
 msgid "Last request to Ectaroship: OK (%s)"
-msgstr "Laatste verzoek aan Ectaroship: OK (%s)"
+msgstr "Laatste aanvraag aan Ectaroship: OK (%s)"
 
 #. translators: 1: date and time, 2: reason
 #: includes/class-ectaroship-settings.php:286
 #, php-format
 msgid "Last request to Ectaroship failed (%1$s): %2$s"
-msgstr "Laatste verzoek aan Ectaroship mislukt (%1$s): %2$s"
+msgstr "Laatste aanvraag aan Ectaroship mislukt (%1$s): %2$s"
 
 #: includes/class-ectaroship-settings.php:290
 msgid "No checkout has asked for rates yet."
@@ -197,8 +197,8 @@ msgid ""
 "key."
 msgstr ""
 "Wordt normaal automatisch ingevuld. Plak hier alleen een sleutel als "
-"Ectaroship daarom vraagt en klik daarna op Wijzigingen opslaan. Laat het veld"
-" leeg om de huidige sleutel te behouden."
+"Ectaroship je daarom vraagt en klik daarna op Wijzigingen opslaan. Laat het "
+"veld leeg om de huidige sleutel te behouden."
 
 #: includes/class-ectaroship-settings.php:308
 msgid "No Ectaroship account yet? Sign up first:"
