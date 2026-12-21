@@ -1,4 +1,4 @@
-=== Ectaro ===
+=== Ectaro for WooCommerce ===
 Contributors: ectaro
 Tags: shipping, woocommerce, pickup point, checkout, dpd
 Requires at least: 6.2
@@ -6,7 +6,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,6 +101,9 @@ The full, unminified source of this plugin is public at https://github.com/ectar
 
 == Changelog ==
 
+= 0.1.4 =
+* First release on WordPress.org; plugin name is now "Ectaro for WooCommerce".
+
 = 0.1.3 =
 * Connecting to Ectaroship now needs an explicit click: after activation a notice offers **Connect** (or **Not now**); nothing is sent to Ectaroship before that.
 * Translations are no longer bundled; they come from translate.wordpress.org.
@@ -120,6 +123,9 @@ The full, unminified source of this plugin is public at https://github.com/ectar
 * First release: live rates, pickup point picker (list and map) for the block and classic checkout, connection settings.
 
 == Upgrade Notice ==
+
+= 0.1.4 =
+First WordPress.org release; name changed to Ectaro for WooCommerce, no functional changes.
 
 = 0.1.3 =
 Connecting to Ectaroship now needs an explicit click; translations come from translate.wordpress.org.
